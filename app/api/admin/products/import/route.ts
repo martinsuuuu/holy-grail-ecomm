@@ -65,7 +65,8 @@ export async function POST(request: NextRequest) {
         hardware: text(r.hardware),
         stamp: text(r.stamp),
         inclusions: text(r.inclusions),
-        imageUrl: text(r.imageUrl),
+        // A blank Image URL cell must never wipe a photo that was uploaded in the app
+        ...(text(r.imageUrl) ? { imageUrl: text(r.imageUrl) } : {}),
         type: String(r.type ?? '').trim().toUpperCase() === 'PASABUY' ? 'PASABUY' : 'ONHAND',
         authenticated: ['YES', 'TRUE', 'Y', '1'].includes(String(r.authenticated ?? '').trim().toUpperCase()),
         costPrice,
