@@ -58,8 +58,8 @@ async function uploadImageFile(file: File, onLoaded: (url: string) => void, onEr
       handleUploadUrl: '/api/admin/image-upload',
     });
     onLoaded(result.url);
-  } catch {
-    onError('Upload failed. Please try again.');
+  } catch (e) {
+    onError(`Upload failed: ${e instanceof Error ? e.message : 'unknown error'}`);
   } finally {
     setUploading(false);
   }

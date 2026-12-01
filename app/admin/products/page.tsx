@@ -178,8 +178,8 @@ export default function AdminProductsPage() {
       const resized = await resizeImageFile(file);
       const result = await upload(resized.name, resized, { access: 'public', handleUploadUrl: '/api/admin/image-upload' });
       setFormData(prev => ({ ...prev, imageUrl: result.url }));
-    } catch {
-      setError('Image upload failed. Please try again.');
+    } catch (e) {
+      setError(`Image upload failed: ${e instanceof Error ? e.message : 'unknown error'}`);
     } finally {
       setIsUploadingImage(false);
     }
@@ -193,8 +193,8 @@ export default function AdminProductsPage() {
       const resized = await resizeImageFile(file);
       const result = await upload(resized.name, resized, { access: 'public', handleUploadUrl: '/api/admin/image-upload' });
       setFormData(prev => ({ ...prev, images: [...prev.images, result.url] }));
-    } catch {
-      setError('Image upload failed. Please try again.');
+    } catch (e) {
+      setError(`Image upload failed: ${e instanceof Error ? e.message : 'unknown error'}`);
     } finally {
       setUploadingGalleryCount(n => n - 1);
     }
