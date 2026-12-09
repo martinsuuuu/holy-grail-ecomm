@@ -28,13 +28,25 @@ export const PRODUCT_COLUMNS = [
 
 type ProductLike = Record<string, unknown>;
 
+// Excel allows at most 32,767 characters per cell. A photo stored inside the database
+// (a data: URL) is far bigger than that and makes Excel discard the whole sheet as
+// corrupt, so those are left blank — the app keeps the photo, and a blank Image URL
+// on import never clears it.
+const EXCEL_CELL_LIMIT = 32000;
+
+function cellValue(v: unknown): unknown {
+  if (typeof v !== 'string') return v ?? '';
+  if (v.startsWith('data:')) return '';
+  return v.length > EXCEL_CELL_LIMIT ? v.slice(0, EXCEL_CELL_LIMIT) : v;
+}
+
 export function exportProductsToExcel(products: ProductLike[], fileName = 'holy-grail-products') {
   const rows = products.map((p) =>
     Object.fromEntries(
       PRODUCT_COLUMNS.map((c) => {
         const v = p[c.key];
         if (c.key === 'authenticated') return [c.header, v ? 'YES' : 'NO'];
-        return [c.header, v ?? ''];
+        return [c.header, cellValue(v)];
       })
     )
   );

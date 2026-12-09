@@ -82,7 +82,8 @@ export default async function RootLayout({
       style={themeStyle}
     >
       <body className="bg-cream min-h-screen font-sans text-espresso">
-        <SplashScreen />
+        {/* Animated logo splash turned off for now — delete the comment markers to bring it back */}
+        {/* <SplashScreen /> */}
         <CapacitorBridge />
         <SessionProvider session={session}>
           <StoreHydration />
