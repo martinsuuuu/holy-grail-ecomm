@@ -29,6 +29,7 @@ interface Order {
   depositConfirmed: boolean;
   paymentMethodName?: string | null;
   paymentQr?: string | null;
+  source?: string;
   reservationExpiry: string;
   createdAt: string;
   user: {
@@ -106,6 +107,13 @@ function HandledByCell({ order }: { order: Order }) {
       <p className="text-xs text-stone-400">{ROLE_LABEL[handler.role] ?? handler.role}</p>
     </div>
   );
+}
+
+// How the order was placed: online by the customer, a staff-created sales order (reserve), or a paid walk-in
+function OrderSourceBadge({ source }: { source?: string }) {
+  if (source === 'SALES_ORDER') return <span className="badge text-xs bg-indigo-100 text-indigo-700">Sales Order</span>;
+  if (source === 'WALK_IN') return <span className="badge text-xs bg-amber-100 text-amber-800">Walk-in</span>;
+  return <span className="badge text-xs bg-sky-100 text-sky-700">Website</span>;
 }
 
 function OrderTypeBadge({ type }: { type: 'PASABUY' | 'ONHAND' }) {
@@ -339,7 +347,8 @@ function OrdersContent() {
               <tr>
                 <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase">Order</th>
                 <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase">Customer</th>
-                <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase">Type</th>
+                <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase">Order Type</th>
+                <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase">Item Type</th>
                 <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase">Status</th>
                 <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase">Handled By</th>
                 <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase">Total</th>
@@ -358,7 +367,7 @@ function OrdersContent() {
                 ))
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-stone-500">
+                  <td colSpan={7} className="px-6 py-12 text-center text-stone-500">
                     <ShoppingBag className="h-8 w-8 mx-auto mb-2 text-stone-300" />
                     <p>No orders found</p>
                   </td>
@@ -380,6 +389,9 @@ function OrdersContent() {
                       {order.user.customerId && (
                         <span className="font-mono text-xs text-primary-600">{order.user.customerId}</span>
                       )}
+                    </td>
+                    <td className="px-6 py-4">
+                      <OrderSourceBadge source={order.source} />
                     </td>
                     <td className="px-6 py-4">
                       <OrderTypeBadge type={orderType(order)} />
@@ -413,6 +425,7 @@ function OrdersContent() {
                   <span className={`badge text-xs ${getOrderStatusColor(selectedOrder.status)}`}>
                     {getOrderStatusLabel(selectedOrder.status)}
                   </span>
+                  <OrderSourceBadge source={selectedOrder.source} />
                   <OrderTypeBadge type={orderType(selectedOrder)} />
                 </div>
               </div>
@@ -438,6 +451,12 @@ function OrdersContent() {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-stone-500">Order Type</span>
+                  <span className="font-medium">
+                    {selectedOrder.source === 'SALES_ORDER' ? 'Sales Order' : selectedOrder.source === 'WALK_IN' ? 'Walk-in' : 'Website'}
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-stone-500">Item Type</span>
                   <span className="font-medium">
                     {orderType(selectedOrder) === 'PASABUY' ? 'Personal Shopping (Pre-order)' : 'On Hand'}
                   </span>

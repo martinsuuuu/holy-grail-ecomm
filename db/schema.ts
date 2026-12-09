@@ -100,6 +100,8 @@ export const orders = pgTable('orders', {
   deliveryAddress: text('delivery_address'),
   // BDO Checkout orders: QR image the admin uploads for this specific order
   paymentQr: text('payment_qr'),
+  // Where the order came from: 'WEBSITE' | 'SALES_ORDER' | 'WALK_IN'
+  source: text('source').notNull().default('WEBSITE'),
   shippedAt: timestamp('shipped_at'),
   promoCode: text('promo_code'),
   discountAmount: doublePrecision('discount_amount').notNull().default(0),

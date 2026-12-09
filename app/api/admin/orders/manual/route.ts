@@ -106,6 +106,7 @@ export async function POST(request: NextRequest) {
   const newOrderArr = await db.insert(orders).values({
     userId: resolvedUserId,
     deliveryMethod: 'WALK_IN',
+    source: isSalesOrder ? 'SALES_ORDER' : 'WALK_IN',
     paymentMethodName: isSalesOrder ? 'Sales Order (Awaiting Payment)' : 'Walk-in (In-Store Payment)',
     depositConfirmed: !isSalesOrder,
     totalAmount,
