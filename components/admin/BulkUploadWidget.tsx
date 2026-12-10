@@ -74,6 +74,9 @@ export default function BulkUploadWidget() {
                 <div className="flex-1 min-w-0">
                   <p className="truncate text-stone-700">{job.fileName}</p>
                   <p className="truncate text-stone-400">{job.productName}</p>
+                  {job.status === 'error' && job.error && (
+                    <p className="text-red-600 break-words" title={job.error}>{job.error}</p>
+                  )}
                 </div>
               </div>
             ))}
