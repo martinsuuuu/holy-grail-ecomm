@@ -91,7 +91,7 @@ const PRODUCT_MIN_QUALITY = 0.6;
  * GIFs and SVGs pass through untouched — rasterizing would drop animation
  * or vector crispness for no upload-speed benefit worth mentioning.
  */
-export function resizeImageFile(
+function resizeDecodedImage(
   file: File,
   { maxDimension = PRODUCT_MAX_DIMENSION, maxBytes = PRODUCT_MAX_BYTES, initialQuality = PRODUCT_INITIAL_QUALITY } = {}
 ): Promise<File> {
@@ -155,4 +155,26 @@ export function resizeImageFile(
 
     img.src = objectUrl;
   });
+}
+
+// iPhone photos are often HEIC, which Chrome/Edge/Firefox cannot display — even when the file is
+// named .jpg/.png. Sniff the real format and convert to JPEG before anything is uploaded.
+async function isHeic(file: File): Promise<boolean> {
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const brand = String.fromCharCode(...head.slice(4, 12));
+  return brand.startsWith('ftyp') && /ftyp(heic|heix|hevc|hevx|mif1|msf1|heim|heis)/.test(brand);
+}
+
+export async function resizeImageFile(
+  file: File,
+  options: { maxDimension?: number; maxBytes?: number; initialQuality?: number } = {}
+): Promise<File> {
+  let source = file;
+  if (await isHeic(file)) {
+    const { default: heic2any } = await import('heic2any');
+    const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+    const blob = Array.isArray(converted) ? converted[0] : converted;
+    source = new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  }
+  return resizeDecodedImage(source, options);
 }
