@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { productImages } from '@/db/schema';
-import { eq } from 'drizzle-orm';
+import { productImages, products } from '@/db/schema';
+import { eq, and, or, isNull } from 'drizzle-orm';
 
 // Appends a single gallery image to a product, instead of the full-replace
 // semantics of PUT /api/products/[id] (delete-all-then-reinsert the whole
@@ -37,6 +37,12 @@ export async function POST(
     url,
     sortOrder: nextSortOrder,
   }).returning();
+
+  // The shop, cart and cards show the product's main image. If it has none yet, the first
+  // photo uploaded becomes that preview (instead of the grey package placeholder).
+  await db.update(products)
+    .set({ imageUrl: url })
+    .where(and(eq(products.id, params.id), or(isNull(products.imageUrl), eq(products.imageUrl, ''))));
 
   return NextResponse.json(inserted, { status: 201 });
 }

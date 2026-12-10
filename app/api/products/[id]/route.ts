@@ -60,7 +60,8 @@ export async function PUT(
     stock: parseInt(stock),
     category,
     itemType: itemType || null,
-    imageUrl,
+    // No main image chosen but gallery photos exist: use the first one as the preview
+    imageUrl: imageUrl || (Array.isArray(images) && images.length > 0 ? images[0] : imageUrl),
     type: type === 'PASABUY' ? 'PASABUY' : 'ONHAND',
     etaStart: etaStart ? new Date(etaStart) : null,
     etaEnd: etaEnd ? new Date(etaEnd) : null,

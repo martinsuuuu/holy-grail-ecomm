@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
     stock: parseInt(stock) || 0,
     category,
     itemType: itemType || null,
-    imageUrl,
+    imageUrl: imageUrl || (Array.isArray(images) && images.length > 0 ? images[0] : imageUrl),
     type: type === 'PASABUY' ? 'PASABUY' : 'ONHAND',
     etaStart: etaStart ? new Date(etaStart) : null,
     etaEnd: etaEnd ? new Date(etaEnd) : null,
