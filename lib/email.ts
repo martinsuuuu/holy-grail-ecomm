@@ -331,8 +331,8 @@ export async function sendOrderPaidEmail({ sourcing, ...o }: OrderEmailBase & { 
   );
 }
 
-// Sent from the shipping mailbox (logistics@) when the order goes out
-export async function sendOrderShippedEmail(o: OrderEmailBase): Promise<void> {
+// Sent from the shipping mailbox (logistics@) once the order has gone out and a tracking link was entered
+export async function sendOrderShippedEmail(o: OrderEmailBase & { trackingUrl: string }): Promise<void> {
   await send(
     o.to,
     `Your order #${o.orderRef} has shipped`,
@@ -341,7 +341,10 @@ export async function sendOrderShippedEmail(o: OrderEmailBase): Promise<void> {
       `<p>Hi ${escapeHtml(o.name)},</p>
        <p>Good news — order <strong>#${o.orderRef}</strong> has been shipped via <strong>${escapeHtml(o.deliveryLabel)}</strong>.</p>
        ${orderItemsTable(o.items, o.total)}
-       ${button(orderLink(o.orderId), 'Track my order')}`
+       <p style="font-size: 14px;">You can follow your shipment with the tracking link below.</p>
+       ${button(o.trackingUrl, 'Track my shipment')}
+       <p style="color: #777; font-size: 12px; word-break: break-all;">${escapeHtml(o.trackingUrl)}</p>
+       <p style="font-size: 13px;"><a href="${orderLink(o.orderId)}" style="color: #0B3D2E;">View my order</a></p>`
     ),
     'shipping'
   );
@@ -361,5 +364,35 @@ export async function sendOrderDeliveredEmail(o: OrderEmailBase): Promise<void> 
        ${button(orderLink(o.orderId), 'View my order')}`
     ),
     'shipping'
+  );
+}
+
+// Sent from appointments@ when staff cancel a booking
+export async function sendAppointmentCancelledEmail({
+  to,
+  name,
+  dateLabel,
+  timeLabel,
+}: {
+  to: string;
+  name: string;
+  dateLabel: string;
+  timeLabel: string;
+}): Promise<void> {
+  await send(
+    to,
+    'Update on your Holy Grail PH appointment',
+    layout(
+      'About your appointment request',
+      `<p>Dear ${escapeHtml(name)},</p>
+       <p>Good day!</p>
+       <p>Thank you for your interest in visiting Holy Grail PH.</p>
+       <p>We regret to inform you that we are unable to accommodate your appointment booking for <strong>${escapeHtml(dateLabel)}, ${escapeHtml(timeLabel)}</strong> at this time.</p>
+       <p>We sincerely apologize for any inconvenience this may cause and truly appreciate your kind understanding.</p>
+       <p>We would be happy to assist you with any inquiries or alternative arrangements.</p>
+       <p>Thank you for your patience and continued support. We look forward to welcoming you soon!</p>
+       <p>Warm regards,<br/>Holy Grail PH Team</p>`
+    ),
+    'appointments'
   );
 }

@@ -100,6 +100,8 @@ export const orders = pgTable('orders', {
   deliveryAddress: text('delivery_address'),
   // BDO Checkout orders: QR image the admin uploads for this specific order
   paymentQr: text('payment_qr'),
+  // Courier tracking link, entered when the order is marked as shipped
+  trackingUrl: text('tracking_url'),
   // Where the order came from: 'WEBSITE' | 'SALES_ORDER' | 'WALK_IN'
   source: text('source').notNull().default('WEBSITE'),
   shippedAt: timestamp('shipped_at'),

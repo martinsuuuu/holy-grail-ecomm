@@ -38,6 +38,7 @@ interface OrderDetail {
   paymentMethodName: string | null;
   paymentMethod: PaymentMethod | null;
   paymentQr?: string | null;
+  trackingUrl?: string | null;
   user: {
     id: string;
     name: string;
@@ -295,6 +296,22 @@ export default function OrderDetailPage() {
               <p className="font-medium text-red-800">Order Cancelled</p>
               <p className="text-sm text-red-600">This order was cancelled. Reserved stock has been returned.</p>
             </div>
+          </div>
+        )}
+
+        {/* Courier tracking link, added when the order shipped */}
+        {order.trackingUrl && (order.status === 'SHIPPED' || order.status === 'DELIVERED') && (
+          <div className="bg-white rounded-2xl shadow-soft border border-stone-200/70 p-5 mb-4 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <Truck className="h-5 w-5 text-primary-700 flex-shrink-0" />
+              <div className="min-w-0">
+                <p className="font-medium text-espresso text-sm">Track your shipment</p>
+                <p className="text-xs text-stone-500 truncate">{order.trackingUrl}</p>
+              </div>
+            </div>
+            <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="btn-primary text-sm flex-shrink-0">
+              Track
+            </a>
           </div>
         )}
 

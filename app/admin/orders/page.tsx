@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { formatCurrency, formatDateTime, getOrderStatusColor, getOrderStatusLabel } from '@/lib/utils';
 import { ShoppingBag, CheckCircle, Search, Filter, Package, Eye, Truck, ZoomIn, X, Calendar, Plus, UserCog, Phone, FileText, Trash2, QrCode, Loader2 } from 'lucide-react';
 import ManualOrderModal from '@/components/admin/ManualOrderModal';
+import TrackingLinkModal from '@/components/TrackingLinkModal';
 import InvoicePreviewModal from '@/components/InvoicePreviewModal';
 import { isOrderPaid } from '@/lib/invoice';
 
@@ -30,6 +31,7 @@ interface Order {
   paymentMethodName?: string | null;
   paymentQr?: string | null;
   source?: string;
+  trackingUrl?: string | null;
   reservationExpiry: string;
   createdAt: string;
   user: {
@@ -145,6 +147,9 @@ function OrdersContent() {
   const [showManualOrderModal, setShowManualOrderModal] = useState(false);
   const qrInputRef = useRef<HTMLInputElement>(null);
   const [isUploadingQr, setIsUploadingQr] = useState(false);
+  const [shipOrder, setShipOrder] = useState<Order | null>(null);
+  const [isShipping, setIsShipping] = useState(false);
+  const [shipError, setShipError] = useState('');
   const [qrError, setQrError] = useState('');
 
   useEffect(() => {
@@ -210,6 +215,26 @@ function OrdersContent() {
       setIsUploadingQr(false);
       if (qrInputRef.current) qrInputRef.current.value = '';
     }
+  };
+
+  const handleShip = async (trackingUrl: string) => {
+    if (!shipOrder) return;
+    setIsShipping(true);
+    setShipError('');
+    const res = await fetch(`/api/orders/${shipOrder.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'SHIPPED', trackingUrl }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setOrders(prev => prev.map(o => o.id === shipOrder.id ? { ...o, ...data } : o));
+      setSelectedOrder(prev => prev?.id === shipOrder.id ? { ...prev, ...data } : prev);
+      setShipOrder(null);
+    } else {
+      setShipError(data.error || 'Could not mark as shipped');
+    }
+    setIsShipping(false);
   };
 
   const handleDeleteOrder = async (order: Order) => {
@@ -560,6 +585,17 @@ function OrdersContent() {
                 </button>
               )}
 
+              {selectedOrder.trackingUrl && (
+                <a
+                  href={selectedOrder.trackingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mb-3 flex items-center gap-2 text-sm text-primary-700 hover:text-primary-900 underline break-all"
+                >
+                  <Truck className="h-4 w-4 flex-shrink-0" /> Tracking link
+                </a>
+              )}
+
               {/* BDO Checkout QR — customer can't pay until this is uploaded */}
               {(selectedOrder.status === 'AWAITING_QR' || (selectedOrder.status === 'PENDING_DEPOSIT' && selectedOrder.paymentQr)) && (
                 <div className="mb-3 rounded-xl border border-violet-200 bg-violet-50 p-3">
@@ -624,7 +660,7 @@ function OrdersContent() {
 
               {selectedOrder.status === 'CONFIRMED' && (
                 <button
-                  onClick={() => handleStatusUpdate(selectedOrder.id, 'SHIPPED')}
+                  onClick={() => { setShipError(''); setShipOrder(selectedOrder); }}
                   className="w-full btn-primary flex items-center justify-center gap-2 mb-2"
                 >
                   Mark as Shipped
@@ -668,6 +704,16 @@ function OrdersContent() {
         </div>
       </div>
     </div>
+
+    {shipOrder && (
+      <TrackingLinkModal
+        orderRef={shipOrder.id.slice(-8).toUpperCase()}
+        isSubmitting={isShipping}
+        error={shipError}
+        onSubmit={handleShip}
+        onClose={() => setShipOrder(null)}
+      />
+    )}
 
     {/* Lightbox */}
     {showInvoice && selectedOrder && isOrderPaid(selectedOrder.status) && (

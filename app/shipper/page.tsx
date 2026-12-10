@@ -1,5 +1,6 @@
 'use client';
 
+import TrackingLinkModal from '@/components/TrackingLinkModal';
 import { deliveryLabel } from '@/lib/delivery';
 import { useState, useEffect } from 'react';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
@@ -33,6 +34,8 @@ export default function ShipperPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [shippingId, setShippingId] = useState<string | null>(null);
   const [filter, setFilter] = useState('CONFIRMED');
+  const [shipTarget, setShipTarget] = useState<Order | null>(null);
+  const [shipError, setShipError] = useState('');
 
   useEffect(() => {
     fetch('/api/orders')
@@ -43,17 +46,20 @@ export default function ShipperPage() {
       });
   }, []);
 
-  const handleMarkShipped = async (orderId: string) => {
-    if (!confirm('Mark this order as shipped?')) return;
+  const handleMarkShipped = async (orderId: string, trackingUrl: string) => {
     setShippingId(orderId);
+    setShipError('');
     const res = await fetch(`/api/orders/${orderId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: 'SHIPPED' }),
+      body: JSON.stringify({ status: 'SHIPPED', trackingUrl }),
     });
+    const data = await res.json();
     if (res.ok) {
-      const updated = await res.json();
-      setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...updated } : o));
+      setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...data } : o));
+      setShipTarget(null);
+    } else {
+      setShipError(data.error || 'Could not mark as shipped');
     }
     setShippingId(null);
   };
@@ -202,7 +208,7 @@ export default function ShipperPage() {
 
                 {order.status === 'CONFIRMED' ? (
                   <button
-                    onClick={() => handleMarkShipped(order.id)}
+                    onClick={() => { setShipError(''); setShipTarget(order); }}
                     disabled={shippingId === order.id}
                     className="w-full btn-primary flex items-center justify-center gap-2 py-2.5"
                   >
@@ -224,6 +230,15 @@ export default function ShipperPage() {
             </div>
           ))}
         </div>
+      )}
+      {shipTarget && (
+        <TrackingLinkModal
+          orderRef={shipTarget.id.slice(-8).toUpperCase()}
+          isSubmitting={shippingId === shipTarget.id}
+          error={shipError}
+          onSubmit={(url) => handleMarkShipped(shipTarget.id, url)}
+          onClose={() => setShipTarget(null)}
+        />
       )}
     </div>
   );

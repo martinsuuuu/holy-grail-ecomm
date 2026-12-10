@@ -5,7 +5,7 @@ import { db } from '@/lib/db';
 import { appointments, notifications } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { formatHourRange } from '@/lib/appointments';
-import { sendAppointmentConfirmedEmail } from '@/lib/email';
+import { sendAppointmentConfirmedEmail, sendAppointmentCancelledEmail } from '@/lib/email';
 
 const VALID_STATUSES = ['PENDING', 'CONFIRMED', 'CANCELLED', 'COMPLETED'];
 
@@ -21,6 +21,8 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   if (!status || !VALID_STATUSES.includes(status)) {
     return NextResponse.json({ error: 'Invalid status' }, { status: 400 });
   }
+
+  const previous = await db.query.appointments.findFirst({ where: eq(appointments.id, params.id), columns: { status: true } });
 
   const [updated] = await db.update(appointments)
     .set({ status })
@@ -61,6 +63,33 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       });
     } catch {
       // Email failure shouldn't block the status update
+    }
+  }
+
+  // Cancelling sends the apology email right away (only on the change itself, not on a repeat click)
+  if (status === 'CANCELLED' && previous?.status !== 'CANCELLED') {
+    const dateLabel = new Date(updated.date + 'T00:00:00').toLocaleDateString('en-US', {
+      weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
+    });
+    const timeLabel = formatHourRange(updated.hour);
+
+    if (updated.userId) {
+      try {
+        await db.insert(notifications).values({
+          userId: updated.userId,
+          title: 'Appointment Update',
+          message: `We're unable to accommodate your showroom appointment on ${dateLabel}, ${timeLabel}. Please check your email — we'd be happy to help you rebook.`,
+          type: 'APPOINTMENT',
+        });
+      } catch {
+        // Notification failure shouldn't block the status update
+      }
+    }
+
+    try {
+      await sendAppointmentCancelledEmail({ to: updated.email, name: updated.name, dateLabel, timeLabel });
+    } catch (e) {
+      console.error('[email] appointment cancelled email failed', e);
     }
   }
 

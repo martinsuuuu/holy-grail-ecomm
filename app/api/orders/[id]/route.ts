@@ -56,7 +56,22 @@ export async function PATCH(
   }
 
   const body = await request.json();
-  const { status, depositConfirmed, paymentQr } = body;
+  const { status, depositConfirmed, paymentQr, trackingUrl } = body;
+
+  // Marking an order shipped needs the courier tracking link — it's what the customer's email carries
+  let cleanTrackingUrl: string | null = null;
+  if (status === 'SHIPPED') {
+    try {
+      const u = new URL(String(trackingUrl ?? '').trim());
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error('bad protocol');
+      cleanTrackingUrl = u.toString();
+    } catch {
+      return NextResponse.json({ error: 'Enter the tracking link (starting with https://) to mark this order as shipped' }, { status: 400 });
+    }
+    if (cleanTrackingUrl.length > 1000) {
+      return NextResponse.json({ error: 'Tracking link is too long' }, { status: 400 });
+    }
+  }
 
   const order = await db.query.orders.findFirst({
     where: eq(orders.id, params.id),
@@ -107,7 +122,14 @@ export async function PATCH(
 
       if (status === 'SHIPPED') {
         updateData.shippedAt = new Date();
-        historyNote = 'Order shipped';
+        updateData.trackingUrl = cleanTrackingUrl;
+        historyNote = 'Order shipped — tracking link added';
+        pendingNotification = {
+          userId: order.userId,
+          title: 'Order Shipped',
+          message: `Your order #${order.id.slice(-8).toUpperCase()} has been shipped! Track it from your order page.`,
+          type: 'ORDER',
+        };
       }
     }
 
@@ -179,6 +201,7 @@ export async function PATCH(
     if (status === 'SHIPPED') {
       updateData.status = 'SHIPPED';
       updateData.shippedAt = new Date();
+      updateData.trackingUrl = cleanTrackingUrl;
       pendingNotification = {
         userId: order.userId,
         title: 'Order Shipped',
@@ -279,7 +302,7 @@ export async function PATCH(
           deliveryLabel: deliveryLabel(order.deliveryMethod),
         };
         if (nowPaid) await sendOrderPaidEmail({ ...base, sourcing: hasPasabuyItems });
-        if (nowShipped) await sendOrderShippedEmail(base);
+        if (nowShipped && cleanTrackingUrl) await sendOrderShippedEmail({ ...base, trackingUrl: cleanTrackingUrl });
         if (nowDelivered) await sendOrderDeliveredEmail(base);
       }
     } catch (e) {
