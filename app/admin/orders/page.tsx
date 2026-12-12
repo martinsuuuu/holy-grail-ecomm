@@ -137,7 +137,7 @@ export default function AdminOrdersPage() {
 function OrdersContent() {
   const searchParams = useSearchParams();
   const { data: session } = useSession();
-  const isOwnerAdmin = session?.user.role === 'ADMIN'; // staff can't create manual orders or delete orders
+  const isOwnerAdmin = session?.user.role === 'ADMIN'; // staff can create manual orders, but only the admin can delete orders
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -302,12 +302,10 @@ function OrdersContent() {
           <h1 className="text-2xl font-display font-bold text-espresso">Orders</h1>
           <p className="text-stone-500 text-sm mt-1">{orders.length} total orders</p>
         </div>
-        {isOwnerAdmin && (
-          <button onClick={() => setShowManualOrderModal(true)} className="btn-primary flex items-center gap-2">
-            <Plus className="h-4 w-4" />
-            Create Order
-          </button>
-        )}
+        <button onClick={() => setShowManualOrderModal(true)} className="btn-primary flex items-center gap-2">
+          <Plus className="h-4 w-4" />
+          Create Order
+        </button>
       </div>
 
       {/* Filters */}

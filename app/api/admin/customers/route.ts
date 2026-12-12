@@ -6,11 +6,13 @@ import { users } from '@/db/schema';
 import { eq, desc } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { generateCustomerId } from '@/lib/utils';
+import { isBackOffice } from '@/lib/roles';
 
 export async function GET(request: NextRequest) {
   const session = await getServerSession(authOptions);
 
-  if (!session || session.user.role !== 'ADMIN') {
+  // Staff need the customer list to pick who a manual order is for
+  if (!session || !isBackOffice(session.user.role)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -52,6 +54,11 @@ export async function GET(request: NextRequest) {
     } catch { /* column not yet in DB */ }
     return { ...c, customerId };
   }));
+
+  // Staff only need enough to pick a customer for an order — no addresses, birthdays or order history
+  if (session.user.role === 'STAFF') {
+    return NextResponse.json(result.map(({ id, name, email, phone, customerId }) => ({ id, name, email, phone, customerId })));
+  }
 
   return NextResponse.json(result);
 }

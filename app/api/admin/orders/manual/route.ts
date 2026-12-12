@@ -8,12 +8,13 @@ import bcrypt from 'bcryptjs';
 import { createId } from '@paralleldrive/cuid2';
 import { generateCustomerId } from '@/lib/utils';
 import { sendOrderPaidEmail } from '@/lib/email';
+import { isBackOffice } from '@/lib/roles';
 import { deliveryLabel } from '@/lib/delivery';
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
 
-  if (!session || session.user.role !== 'ADMIN') {
+  if (!session || !isBackOffice(session.user.role)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
