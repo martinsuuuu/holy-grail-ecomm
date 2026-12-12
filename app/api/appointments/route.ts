@@ -6,6 +6,7 @@ import { appointments, users } from '@/db/schema';
 import { eq, and, ne } from 'drizzle-orm';
 import { APPOINTMENT_OPEN_HOUR, APPOINTMENT_CLOSE_HOUR, formatHourRange } from '@/lib/appointments';
 import { sendAppointmentBookedEmail } from '@/lib/email';
+import { fetchSiteConfig } from '@/lib/siteConfigServer';
 
 // Returns the hours already taken for a given date, so the booking page can
 // gray them out. No auth required — availability is public information.
@@ -26,6 +27,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  // Booking can be switched off from the Site Editor (Quick Actions)
+  if ((await fetchSiteConfig()).appointmentsPaused) {
+    return NextResponse.json({ error: 'Appointment booking is temporarily unavailable. Please check back soon.' }, { status: 503 });
+  }
+
   const session = await getServerSession(authOptions);
   const body = await request.json();
   const { name, email, phone, date, hour, notes } = body;

@@ -773,6 +773,18 @@ export default function SiteEditorPage() {
             <div>
               <h3 className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-1">Quick Actions</h3>
               <p className="text-xs text-stone-400 mb-3">Clickable cards directly under the hero banner.</p>
+              <label className="flex items-start gap-2 text-sm text-espresso/80 cursor-pointer mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <input
+                  type="checkbox"
+                  checked={config.appointmentsPaused}
+                  onChange={(e) => update('appointmentsPaused', e.target.checked)}
+                  className="mt-0.5 rounded border-stone-300 text-primary-600 focus:ring-primary-500"
+                />
+                <span>
+                  <span className="font-medium">Pause appointment booking</span>
+                  <span className="block text-xs text-stone-500">Hides the Book an Appointment card and shows a notice on the booking page. Existing bookings aren&apos;t affected. Save the editor to apply.</span>
+                </span>
+              </label>
               <div className="space-y-3">
                 {config.quickActions.map((action, i) => (
                   <div key={i} className="border border-stone-200 rounded-2xl p-3 space-y-2">

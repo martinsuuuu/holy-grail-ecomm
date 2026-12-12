@@ -27,6 +27,14 @@ export default function AppointmentsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [booked, setBooked] = useState(false);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/site-config')
+      .then(r => r.json())
+      .then(cfg => setPaused(Boolean(cfg.appointmentsPaused)))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (session?.user) {
@@ -91,7 +99,16 @@ export default function AppointmentsPage() {
           personal consultation. Slots are booked by the hour, 10am – 7pm.
         </p>
 
-        {booked ? (
+        {paused && !booked ? (
+          <div className="bg-white rounded-2xl shadow-soft border border-amber-200 p-8 text-center">
+            <Calendar className="h-10 w-10 text-amber-600 mx-auto mb-3" />
+            <h3 className="font-display font-bold text-lg text-espresso mb-1">Bookings are paused for now</h3>
+            <p className="text-sm text-espresso/60 max-w-md mx-auto">
+              We&apos;re not taking new showroom appointments at the moment. Please check back soon, or
+              reach us through the contact page and we&apos;ll be glad to help.
+            </p>
+          </div>
+        ) : booked ? (
           <div className="bg-white rounded-2xl shadow-soft border border-stone-200/70 p-8 text-center">
             <CheckCircle className="h-10 w-10 text-emerald-600 mx-auto mb-3" />
             <h3 className="font-display font-bold text-lg text-espresso mb-1">Appointment requested</h3>

@@ -195,6 +195,9 @@ export interface SiteConfig {
   // Quick action cards, directly under the hero
   quickActions: QuickAction[];
 
+  /** Temporarily stops showroom appointment bookings (page shows a notice, API refuses new bookings). */
+  appointmentsPaused: boolean;
+
   // Trust strip (4 fixed icons: ShieldCheck, Lock, Truck, MessageCircle)
   trustItems: TrustItem[];
 
@@ -291,6 +294,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   sourcingText: "Our Personal Shopping Service sources specific pieces on your behalf when they're not already in stock, backed by a dedicated sales concierge from inquiry to delivery.",
   sourcingImage: 'https://images.unsplash.com/photo-1589731119540-c4586781dae1?w=1000&q=80',
 
+  appointmentsPaused: false,
   showBrandGrid: true,
   brandGridEyebrow: 'Maisons',
   brandGridHeading: 'Shop by Brand',
