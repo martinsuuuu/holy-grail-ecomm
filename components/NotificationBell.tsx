@@ -98,7 +98,7 @@ export default function NotificationBell() {
   };
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="sm:relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="relative p-2 text-espresso/70 hover:text-primary-700 hover:bg-primary-50 rounded-full transition-colors"
@@ -112,7 +112,7 @@ export default function NotificationBell() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-warm border border-stone-200/70 z-50">
+        <div className="absolute inset-x-3 top-full mt-2 sm:inset-x-auto sm:right-0 sm:top-auto sm:w-80 bg-white rounded-2xl shadow-warm border border-stone-200/70 z-50">
           <div className="flex items-center justify-between p-4 border-b border-stone-100">
             <h3 className="font-display font-semibold text-espresso">Notifications</h3>
             <div className="flex items-center gap-2">
@@ -131,7 +131,7 @@ export default function NotificationBell() {
             </div>
           </div>
 
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-[60dvh] sm:max-h-96 overflow-y-auto overscroll-contain">
             {notifications.length === 0 ? (
               <div className="p-6 text-center text-espresso/50">
                 <Bell className="h-8 w-8 mx-auto mb-2 text-stone-300" />
@@ -162,7 +162,7 @@ export default function NotificationBell() {
                           </button>
                         )}
                       </div>
-                      <p className="text-xs text-espresso/50 mt-0.5 line-clamp-2">{notification.message}</p>
+                      <p className="text-xs text-espresso/60 mt-0.5 break-words">{notification.message}</p>
                       <p className="text-xs text-espresso/40 mt-1">{timeAgo(notification.createdAt)}</p>
                     </div>
                   </div>

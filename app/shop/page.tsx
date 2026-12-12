@@ -66,6 +66,15 @@ function ShopPageInner() {
   useEffect(() => {
     setSelectedCategory(searchParams.get('category') || 'all');
     setSelectedItemType(searchParams.get('itemType') || 'all');
+
+    // Picking a brand/category from the menu, a tile or the carousel should land the visitor on the
+    // products, not leave them at the top of the page (on a phone that is a long way above them).
+    if (searchParams.get('category') || searchParams.get('itemType')) {
+      const t = setTimeout(() => {
+        document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 350);
+      return () => clearTimeout(t);
+    }
   }, [searchParams]);
 
   const [brandFeatured, setBrandFeatured] = useState<{ category: string; name: string; imageUrl: string }[]>([]);
@@ -272,7 +281,7 @@ function ShopPageInner() {
         </div>
       )}
 
-      <div id="collection" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div id="collection" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 scroll-mt-20">
         <div className="flex items-center gap-3 mb-1">
           <span className="w-10 h-px bg-primary-500" />
           <p className="text-xs uppercase tracking-[0.25em] text-primary-700 font-medium">The Collection</p>
@@ -597,7 +606,7 @@ function ShopPageInner() {
                   key={cat.id}
                   onClick={() => {
                     setSelectedCategory(cat.name);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    setTimeout(() => document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
                   }}
                   className="group relative aspect-[4/3.3] overflow-hidden rounded-2xl bg-espresso shadow-soft hover:shadow-warm transition-shadow duration-300"
                 >
