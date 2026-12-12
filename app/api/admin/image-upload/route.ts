@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
+import { isBackOffice } from '@/lib/roles';
 
 // Site Editor images (hero slides, testimonials, category tiles, sourcing
 // photo) used to be base64-encoded straight into the site_config JSON, which
@@ -17,7 +18,7 @@ export async function POST(request: NextRequest) {
       request,
       onBeforeGenerateToken: async () => {
         const session = await getServerSession(authOptions);
-        if (!session || session.user.role !== 'ADMIN') {
+        if (!session || !isBackOffice(session.user.role)) {
           throw new Error('Unauthorized');
         }
         return {

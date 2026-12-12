@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { products } from '@/db/schema';
 import { eq, sql } from 'drizzle-orm';
+import { isBackOffice } from '@/lib/roles';
 
 const MAX_ROWS = 2000;
 
@@ -23,7 +24,7 @@ const num = (v: unknown): number | null => {
 // processed independently so one bad row doesn't block the rest.
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session || session.user.role !== 'ADMIN') {
+  if (!session || !isBackOffice(session.user.role)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -69,7 +70,7 @@ export async function POST(request: NextRequest) {
         ...(text(r.imageUrl) ? { imageUrl: text(r.imageUrl) } : {}),
         type: String(r.type ?? '').trim().toUpperCase() === 'PASABUY' ? 'PASABUY' : 'ONHAND',
         authenticated: ['YES', 'TRUE', 'Y', '1'].includes(String(r.authenticated ?? '').trim().toUpperCase()),
-        costPrice,
+        ...(session.user.role === 'ADMIN' ? { costPrice } : {}),
         ...(price !== null ? { price } : {}),
         ...(stock !== null ? { stock: Math.max(0, Math.round(stock)) } : {}),
       };

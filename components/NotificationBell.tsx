@@ -20,7 +20,7 @@ interface Notification {
 export default function NotificationBell() {
   const { data: session } = useSession();
   const router = useRouter();
-  const viewAllHref = session?.user.role === 'ADMIN' ? '/admin/notifications' : '/account/notifications';
+  const viewAllHref = (session?.user.role === 'ADMIN' || session?.user.role === 'STAFF') ? '/admin/notifications' : '/account/notifications';
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);

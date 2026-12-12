@@ -9,7 +9,7 @@ import bcrypt from 'bcryptjs';
 // Staff/warehouse accounts only — customers have their own dedicated tab
 // (Admin > Customers) with its own management flow, kept separate so the
 // two account types don't get mixed together in one list.
-const VALID_ROLES = ['ADMIN', 'SHIPPER'];
+const VALID_ROLES = ['ADMIN', 'STAFF', 'SHIPPER'];
 
 export async function GET(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -51,7 +51,12 @@ export async function POST(request: NextRequest) {
   }
 
   if (!role || !VALID_ROLES.includes(role)) {
-    return NextResponse.json({ error: 'Role must be Staff or Shipper — customer accounts are created from the Customers tab' }, { status: 400 });
+    return NextResponse.json({ error: 'Role must be Admin, Staff or Shipper — customer accounts are created from the Customers tab' }, { status: 400 });
+  }
+
+  // The admin account controls settings, payments and accounts — there is only ever one
+  if (role === 'ADMIN') {
+    return NextResponse.json({ error: 'There can only be one admin account. Create this person as Staff instead.' }, { status: 400 });
   }
 
   const existingUserArr = await db.select().from(users).where(eq(users.email, email.trim().toLowerCase())).limit(1);

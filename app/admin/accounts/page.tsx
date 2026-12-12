@@ -10,18 +10,19 @@ interface Account {
   name: string;
   email: string;
   phone: string | null;
-  role: 'ADMIN' | 'SHIPPER';
+  role: 'ADMIN' | 'STAFF' | 'SHIPPER';
   banned: boolean;
   createdAt: string;
 }
 
 type ModalMode = 'add' | 'edit';
-type RoleFilter = 'all' | 'ADMIN' | 'SHIPPER';
+type RoleFilter = 'all' | 'ADMIN' | 'STAFF' | 'SHIPPER';
 
-const emptyForm = { name: '', email: '', password: '', phone: '', role: 'ADMIN' as Account['role'] };
+const emptyForm = { name: '', email: '', password: '', phone: '', role: 'STAFF' as Account['role'] };
 
 const ROLE_META: Record<Account['role'], { label: string; icon: typeof ShieldCheck; className: string }> = {
-  ADMIN: { label: 'Staff', icon: ShieldCheck, className: 'bg-primary-100 text-primary-700' },
+  ADMIN: { label: 'Admin', icon: ShieldCheck, className: 'bg-primary-100 text-primary-700' },
+  STAFF: { label: 'Staff', icon: ShieldCheck, className: 'bg-emerald-100 text-emerald-700' },
   SHIPPER: { label: 'Shipper', icon: Truck, className: 'bg-sky-100 text-sky-700' },
 };
 
@@ -137,7 +138,8 @@ export default function AdminAccountsPage() {
 
   const roleTabs: { value: RoleFilter; label: string }[] = [
     { value: 'all', label: `All (${accounts.length})` },
-    { value: 'ADMIN', label: `Staff (${accounts.filter(a => a.role === 'ADMIN').length})` },
+    { value: 'ADMIN', label: `Admin (${accounts.filter(a => a.role === 'ADMIN').length})` },
+    { value: 'STAFF', label: `Staff (${accounts.filter(a => a.role === 'STAFF').length})` },
     { value: 'SHIPPER', label: `Shippers (${accounts.filter(a => a.role === 'SHIPPER').length})` },
   ];
 
@@ -146,7 +148,7 @@ export default function AdminAccountsPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-display font-bold text-espresso">Staff Accounts</h1>
-          <p className="text-stone-500 text-sm mt-1">Staff and shipper accounts — customer accounts live in the Customers tab</p>
+          <p className="text-stone-500 text-sm mt-1">Admin, staff and shipper accounts — customer accounts live in the Customers tab. Staff can manage products, photos, orders and appointments; only the admin can change accounts, payments and settings.</p>
         </div>
         <button onClick={openAdd} className="btn-primary flex items-center gap-2">
           <Plus className="h-4 w-4" />
@@ -292,8 +294,8 @@ export default function AdminAccountsPage() {
 
               <div>
                 <label className="label">Role</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['ADMIN', 'SHIPPER'] as const).map(r => {
+                <div className={`grid gap-2 ${modal.mode === 'edit' && modal.account?.role === 'ADMIN' ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                  {((modal.mode === 'edit' && modal.account?.role === 'ADMIN' ? ['ADMIN', 'STAFF', 'SHIPPER'] : ['STAFF', 'SHIPPER']) as Account['role'][]).map(r => {
                     const meta = ROLE_META[r];
                     const Icon = meta.icon;
                     const disabled = modal.mode === 'edit' && modal.account?.id === session?.user?.id;

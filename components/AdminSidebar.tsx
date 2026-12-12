@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import {
   LayoutDashboard,
@@ -25,6 +25,7 @@ import {
   CalendarCheck,
 } from 'lucide-react';
 import HGMonogram from './HGMonogram';
+import { STAFF_ALLOWED_ADMIN_PATHS } from '@/lib/roles';
 import { DEFAULT_SITE_CONFIG, SiteConfig, THEME_TEXTURE_URL } from '@/lib/siteConfig';
 
 // Grouped so related pages are visually separated rather than one long flat
@@ -68,8 +69,24 @@ const NAV_SECTIONS: { label?: string; items: { href: string; label: string; icon
   },
 ];
 
-export default function AdminSidebar() {
+export default function AdminSidebar({ role }: { role: string }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const isStaffOnly = role === 'STAFF';
+
+  // Staff only see the catalog, orders and appointments; anything else bounces back to Products
+  useEffect(() => {
+    if (isStaffOnly && !STAFF_ALLOWED_ADMIN_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
+      router.replace('/admin/products');
+    }
+  }, [isStaffOnly, pathname, router]);
+
+  const navSections = NAV_SECTIONS
+    .map((section) => ({
+      ...section,
+      items: isStaffOnly ? section.items.filter((i) => STAFF_ALLOWED_ADMIN_PATHS.includes(i.href)) : section.items,
+    }))
+    .filter((section) => section.items.length > 0);
   const [noActivePayment, setNoActivePayment] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
@@ -79,6 +96,7 @@ export default function AdminSidebar() {
   }, []);
 
   useEffect(() => {
+    if (isStaffOnly) return; // payment methods are admin-only
     fetch('/api/admin/payment-methods')
       .then((r) => r.json())
       .then((data: { isActive: boolean; qrCode: string | null }[]) => {
@@ -86,7 +104,7 @@ export default function AdminSidebar() {
         setNoActivePayment(activeWithQr.length === 0);
       })
       .catch(() => {});
-  }, [pathname]);
+  }, [pathname, isStaffOnly]);
 
   return (
     <aside
@@ -99,12 +117,12 @@ export default function AdminSidebar() {
           <HGMonogram className="h-9 w-9" />
           <span className="font-display font-semibold text-cream text-xl tracking-wide">Holy Grail</span>
         </Link>
-        <p className="text-xs text-cream/40 mt-1 tracking-wide">Admin Panel</p>
+        <p className="text-xs text-cream/40 mt-1 tracking-wide">{isStaffOnly ? 'Staff Panel' : 'Admin Panel'}</p>
       </div>
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4">
-        {NAV_SECTIONS.map((section, sectionIndex) => (
+        {navSections.map((section, sectionIndex) => (
           <div key={section.label ?? sectionIndex} className={sectionIndex > 0 ? 'mt-4 pt-4 border-t border-white/10' : ''}>
             {section.label && (
               <p className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-cream/30">

@@ -6,13 +6,14 @@ import { appointments, notifications } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { formatHourRange } from '@/lib/appointments';
 import { sendAppointmentConfirmedEmail, sendAppointmentCancelledEmail } from '@/lib/email';
+import { isBackOffice } from '@/lib/roles';
 
 const VALID_STATUSES = ['PENDING', 'CONFIRMED', 'CANCELLED', 'COMPLETED'];
 
 export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
 
-  if (!session || session.user.role !== 'ADMIN') {
+  if (!session || !isBackOffice(session.user.role)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

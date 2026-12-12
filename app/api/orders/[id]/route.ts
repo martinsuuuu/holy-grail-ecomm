@@ -6,6 +6,7 @@ import { orders, products, notifications, paymentMethods, orderStatusHistory, us
 import { eq, sql, asc } from 'drizzle-orm';
 import { sendBdoQrReadyEmail, sendOrderPaidEmail, sendOrderShippedEmail, sendOrderDeliveredEmail } from '@/lib/email';
 import { deliveryLabel } from '@/lib/delivery';
+import { isBackOffice } from '@/lib/roles';
 
 export async function GET(
   request: NextRequest,
@@ -96,7 +97,7 @@ export async function PATCH(
   let releaseReserved = false;
   let qrReleased = false;
 
-  if (session.user.role === 'ADMIN') {
+  if (isBackOffice(session.user.role)) {
     if (status) {
       updateData.status = status;
 

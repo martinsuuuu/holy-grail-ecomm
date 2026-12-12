@@ -7,6 +7,7 @@ import { db } from '@/lib/db';
 import { orders, orderItems, products, notifications, paymentMethods, promoCodes, orderStatusHistory } from '@/db/schema';
 import { eq, and, inArray, desc, asc, sql } from 'drizzle-orm';
 import { isEmailAllowedForPromo } from '@/lib/promoCodes';
+import { isBackOffice } from '@/lib/roles';
 
 export async function GET(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest) {
   const all = searchParams.get('all') === 'true';
 
   // Build base query using relations
-  if (session.user.role === 'CUSTOMER' || (!all && session.user.role !== 'ADMIN' && session.user.role !== 'SHIPPER')) {
+  if (session.user.role === 'CUSTOMER' || (!all && !isBackOffice(session.user.role) && session.user.role !== 'SHIPPER')) {
     const ordersData = await db.query.orders.findMany({
       where: eq(orders.userId, session.user.id),
       with: {

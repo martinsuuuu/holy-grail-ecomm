@@ -4,6 +4,7 @@ import { and, eq, ilike } from 'drizzle-orm';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { orders } from '@/db/schema';
+import { isBackOffice } from '@/lib/roles';
 
 // Notifications only carry the short "#AB12CD34" order reference (the last 8
 // characters of the order id) in their text. This resolves it to the full id so
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest) {
   const rows = await db
     .select({ id: orders.id })
     .from(orders)
-    .where(session.user.role === 'ADMIN' ? suffixMatch : and(suffixMatch, eq(orders.userId, session.user.id)))
+    .where(isBackOffice(session.user.role) ? suffixMatch : and(suffixMatch, eq(orders.userId, session.user.id)))
     .limit(1);
 
   if (!rows[0]) {

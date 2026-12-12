@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { useSession } from 'next-auth/react';
 import { formatCurrency } from '@/lib/utils';
 import { Plus, Search, Edit, Trash2, Package, AlertTriangle, Upload, X, ShoppingBag, Truck, ChevronLeft, ChevronRight, Loader2, UploadCloud, Download, FileSpreadsheet } from 'lucide-react';
 import ProductBarcode from '@/components/admin/ProductBarcode';
@@ -57,6 +58,8 @@ const TYPE_META: Record<ProductType, { label: string; color: string; bg: string;
 };
 
 export default function AdminProductsPage() {
+  const { data: session } = useSession();
+  const canSeeCost = session?.user.role === 'ADMIN'; // cost price is margin data — admin only
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -446,7 +449,7 @@ export default function AdminProductsPage() {
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Stamp</th>
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Authenticated</th>
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">SRP</th>
-              <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Cost</th>
+              {canSeeCost && <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Cost</th>}
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Stock / ETA</th>
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Inclusions</th>
             </tr>
@@ -556,9 +559,11 @@ export default function AdminProductsPage() {
                     <td className="px-6 py-4">
                       <span className="font-semibold text-sm text-espresso whitespace-nowrap">{formatCurrency(product.price)}</span>
                     </td>
+                    {canSeeCost && (
                     <td className="px-6 py-4">
                       <span className="text-sm text-stone-600 whitespace-nowrap">{product.costPrice != null ? formatCurrency(product.costPrice) : '—'}</span>
                     </td>
+                    )}
                     <td className="px-6 py-4">
                       {product.type === 'PASABUY' ? (
                         <div className="text-xs text-plum-700 space-y-0.5 whitespace-nowrap">
@@ -903,6 +908,7 @@ export default function AdminProductsPage() {
                       className="input-field"
                     />
                   </div>
+                  {canSeeCost && (
                   <div>
                     <label className="label">Cost Price</label>
                     <input
@@ -915,6 +921,7 @@ export default function AdminProductsPage() {
                       className="input-field"
                     />
                   </div>
+                  )}
                 </div>
 
                 <div>

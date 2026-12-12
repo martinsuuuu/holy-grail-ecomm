@@ -13,12 +13,12 @@ export async function resolveOrderHref(
   role: string | undefined
 ): Promise<string | null> {
   const ref = orderRefFromNotification(n);
-  if (!ref || (role !== 'ADMIN' && role !== 'CUSTOMER')) return null;
+  if (!ref || (role !== 'ADMIN' && role !== 'STAFF' && role !== 'CUSTOMER')) return null;
   try {
     const res = await fetch(`/api/orders/lookup?ref=${ref}`);
     if (!res.ok) return null;
     const { id } = await res.json();
-    return role === 'ADMIN' ? `/admin/orders?order=${id}` : `/account/orders/${id}#order-status`;
+    return role === 'ADMIN' || role === 'STAFF' ? `/admin/orders?order=${id}` : `/account/orders/${id}#order-status`;
   } catch {
     return null;
   }

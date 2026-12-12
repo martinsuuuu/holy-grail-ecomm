@@ -433,7 +433,7 @@ export default function Navbar() {
                           My Account
                         </Link>
                       )}
-                      {session.user.role === 'ADMIN' && (
+                      {(session.user.role === 'ADMIN' || session.user.role === 'STAFF') && (
                         <Link
                           href="/admin"
                           className="flex items-center gap-2 px-4 py-2 text-sm text-espresso/80 hover:bg-primary-50"
@@ -509,7 +509,7 @@ export default function Navbar() {
             <Link href="/contact" className="text-espresso/80 hover:text-espresso text-sm font-medium tracking-wide uppercase transition-colors">
               Contact
             </Link>
-            {session?.user.role === 'ADMIN' && (
+            {(session?.user.role === 'ADMIN' || session?.user.role === 'STAFF') && (
               <Link href="/admin" className="text-espresso/80 hover:text-espresso text-sm font-medium tracking-wide uppercase transition-colors">
                 Admin Panel
               </Link>
@@ -575,7 +575,7 @@ export default function Navbar() {
           <Link href="/contact" className="block py-2 text-espresso/70 hover:text-espresso" onClick={() => setIsMenuOpen(false)}>
             Contact
           </Link>
-          {session?.user.role === 'ADMIN' && (
+          {(session?.user.role === 'ADMIN' || session?.user.role === 'STAFF') && (
             <Link href="/admin" className="block py-2 text-espresso/70 hover:text-espresso" onClick={() => setIsMenuOpen(false)}>
               Admin Panel
             </Link>

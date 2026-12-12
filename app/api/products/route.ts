@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { products, productImages } from '@/db/schema';
 import { eq, gt, or, ilike, desc, asc, sql } from 'drizzle-orm';
+import { isBackOffice } from '@/lib/roles';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -57,7 +58,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
 
-  if (!session || session.user.role !== 'ADMIN') {
+  if (!session || !isBackOffice(session.user.role)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -95,7 +96,7 @@ export async function POST(request: NextRequest) {
     hardware: hardware || null,
     stamp: stamp || null,
     authenticated: Boolean(authenticated),
-    costPrice: costPrice !== undefined && costPrice !== '' ? parseFloat(costPrice) : null,
+    costPrice: session.user.role === 'ADMIN' && costPrice !== undefined && costPrice !== '' ? parseFloat(costPrice) : null,
     inclusions: inclusions || null,
   }).returning();
   const product = newProductArr[0];

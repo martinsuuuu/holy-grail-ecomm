@@ -340,7 +340,7 @@ export default function ProductDetailPage() {
                   )}
                 </button>
 
-                {session?.user.role !== 'ADMIN' && session?.user.role !== 'SHIPPER' && (
+                {session?.user.role !== 'ADMIN' && session?.user.role !== 'STAFF' && session?.user.role !== 'SHIPPER' && (
                   <button
                     onClick={handleWishlist}
                     aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}

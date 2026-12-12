@@ -54,6 +54,8 @@ function LoginForm() {
         const role = session?.user?.role;
         if (role === 'ADMIN') {
           router.push('/admin');
+        } else if (role === 'STAFF') {
+          router.push('/admin/products');
         } else if (role === 'SHIPPER') {
           router.push('/shipper');
         } else {

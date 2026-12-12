@@ -7,7 +7,7 @@ import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 
 // Staff/warehouse accounts only — see app/api/admin/accounts/route.ts.
-const VALID_ROLES = ['ADMIN', 'SHIPPER'];
+const VALID_ROLES = ['ADMIN', 'STAFF', 'SHIPPER'];
 
 export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
@@ -22,6 +22,10 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   // everyone, including themselves, out of the admin panel.
   if (role !== undefined && params.id === session.user.id && role !== 'ADMIN') {
     return NextResponse.json({ error: "You can't change your own role" }, { status: 400 });
+  }
+
+  if (role === 'ADMIN' && params.id !== session.user.id) {
+    return NextResponse.json({ error: 'There can only be one admin account.' }, { status: 400 });
   }
 
   if (role !== undefined && !VALID_ROLES.includes(role)) {

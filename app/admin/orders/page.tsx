@@ -3,6 +3,7 @@
 import { deliveryLabel } from '@/lib/delivery';
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { formatCurrency, formatDateTime, getOrderStatusColor, getOrderStatusLabel } from '@/lib/utils';
 import { ShoppingBag, CheckCircle, Search, Filter, Package, Eye, Truck, ZoomIn, X, Calendar, Plus, UserCog, Phone, FileText, Trash2, QrCode, Loader2 } from 'lucide-react';
 import ManualOrderModal from '@/components/admin/ManualOrderModal';
@@ -55,7 +56,8 @@ interface Order {
 }
 
 const ROLE_LABEL: Record<string, string> = {
-  ADMIN: 'Staff',
+  ADMIN: 'Admin',
+  STAFF: 'Staff',
   SHIPPER: 'Shipper',
   CUSTOMER: 'Customer',
 };
@@ -134,6 +136,8 @@ export default function AdminOrdersPage() {
 
 function OrdersContent() {
   const searchParams = useSearchParams();
+  const { data: session } = useSession();
+  const isOwnerAdmin = session?.user.role === 'ADMIN'; // staff can't create manual orders or delete orders
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -298,10 +302,12 @@ function OrdersContent() {
           <h1 className="text-2xl font-display font-bold text-espresso">Orders</h1>
           <p className="text-stone-500 text-sm mt-1">{orders.length} total orders</p>
         </div>
-        <button onClick={() => setShowManualOrderModal(true)} className="btn-primary flex items-center gap-2">
-          <Plus className="h-4 w-4" />
-          Create Order
-        </button>
+        {isOwnerAdmin && (
+          <button onClick={() => setShowManualOrderModal(true)} className="btn-primary flex items-center gap-2">
+            <Plus className="h-4 w-4" />
+            Create Order
+          </button>
+        )}
       </div>
 
       {/* Filters */}
@@ -685,13 +691,13 @@ function OrdersContent() {
                 </button>
               )}
 
-              <button
+              {isOwnerAdmin && <button
                 onClick={() => handleDeleteOrder(selectedOrder)}
                 className="w-full mt-2 flex items-center justify-center gap-2 text-sm text-red-600 hover:text-red-700 hover:bg-red-50 border border-red-200 rounded-xl px-4 py-2 transition-colors"
               >
                 <Trash2 className="h-4 w-4" />
                 Delete Order &amp; Revert Inventory
-              </button>
+              </button>}
             </div>
           ) : (
             <div className="h-full flex items-center justify-center text-stone-400 text-sm py-12">

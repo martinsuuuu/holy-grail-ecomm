@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { notifications } from '@/db/schema';
 import { eq, desc, isNull, or } from 'drizzle-orm';
+import { isBackOffice } from '@/lib/roles';
 
 export async function GET(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -14,7 +15,13 @@ export async function GET(request: NextRequest) {
 
   let notificationsData;
 
-  if (session.user.role === 'ADMIN') {
+  if (session.user.role === 'STAFF') {
+    // Staff see store-wide alerts (no userId) and their own
+    notificationsData = await db.select().from(notifications)
+      .where(or(isNull(notifications.userId), eq(notifications.userId, session.user.id)))
+      .orderBy(desc(notifications.createdAt))
+      .limit(50);
+  } else if (session.user.role === 'ADMIN') {
     // Admin sees all notifications (including global ones with no userId)
     notificationsData = await db.select().from(notifications)
       .orderBy(desc(notifications.createdAt))
@@ -45,6 +52,10 @@ export async function PATCH(request: NextRequest) {
   if (markAllRead) {
     if (session.user.role === 'ADMIN') {
       await db.update(notifications).set({ read: true });
+    } else if (session.user.role === 'STAFF') {
+      await db.update(notifications)
+        .set({ read: true })
+        .where(or(isNull(notifications.userId), eq(notifications.userId, session.user.id)));
     } else {
       await db.update(notifications)
         .set({ read: true })
