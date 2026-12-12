@@ -21,3 +21,9 @@ npm-debug.log*
 .vercel
 qa-tmp*.mjs
 public/logo-mark-new.png
+
+# go-live / local-only files (secrets, backups, deploy zips)
+.env.live
+.env.vercel
+*-backup-*.json
+holygrail-deploy*.zip
