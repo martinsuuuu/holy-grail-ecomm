@@ -23,8 +23,8 @@ if (!SOURCE_URL || !TARGET_URL) { console.error('DATABASE_URL missing in .env or
 if (SOURCE_URL === TARGET_URL) { console.error('Refusing: the live database URL is the same as the test database.'); process.exit(1); }
 
 const ssl = (u) => (u.includes('localhost') ? false : 'require');
-const from = postgres(SOURCE_URL, { ssl: ssl(SOURCE_URL) });
-const to = postgres(TARGET_URL, { ssl: ssl(TARGET_URL) });
+const from = postgres(SOURCE_URL, { ssl: ssl(SOURCE_URL), connect_timeout: 60 });
+const to = postgres(TARGET_URL, { ssl: ssl(TARGET_URL), connect_timeout: 60, max: 1 });
 
 // table, WHERE clause on the source, extra column overrides
 const COPY = [
