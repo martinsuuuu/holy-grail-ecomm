@@ -298,7 +298,7 @@ export default function CartPage() {
                       </div>
                     )}
 
-                    {/* BDO Checkout options — QR is issued per order after it's placed */}
+                    {/* BDO Checkout options — the payment link is added per order after it's placed */}
                     {bdoMethods.length > 0 && (
                       <div>
                         <p className="text-xs font-semibold text-espresso/50 uppercase tracking-wider mb-2 flex items-center gap-1">
@@ -327,7 +327,7 @@ export default function CartPage() {
                         </div>
                         {selectedPayment?.type === 'BDO_CHECKOUT' && (
                           <p className="mt-2 text-xs text-violet-800 bg-violet-50 border border-violet-200 rounded-xl px-3 py-2">
-                            After you place your order, our team prepares a BDO payment QR for it. You&apos;ll be notified as soon as it&apos;s ready to scan — your items stay reserved while you wait.
+                            After you place your order, our team prepares a BDO payment link for it. You&apos;ll be notified as soon as it&apos;s ready — your items stay reserved while you wait.
                           </p>
                         )}
                       </div>

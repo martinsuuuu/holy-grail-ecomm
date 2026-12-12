@@ -32,7 +32,7 @@ interface MethodCardProps {
 }
 
 function MethodCard({ m, edit, uploading, fileInputRefs, onUpdateEdit, onToggle, onDelete, onQrUpload, onRemoveQr }: MethodCardProps) {
-  // BDO Checkout has no fixed QR: staff upload a fresh one for each order from the Orders page.
+  // BDO Checkout has no fixed QR: staff add a payment link for each order from the Orders page.
   const isBdo = m.type === 'BDO_CHECKOUT';
   return (
     <div className={`border rounded-2xl p-4 ${m.isActive ? 'border-stone-200 bg-white' : 'border-stone-100 bg-stone-50 opacity-60'}`}>
@@ -68,7 +68,7 @@ function MethodCard({ m, edit, uploading, fileInputRefs, onUpdateEdit, onToggle,
 
       {isBdo && (
         <div className="mb-1 px-3 py-2 bg-violet-50 border border-violet-200 rounded-xl text-xs text-violet-800">
-          Customers who pick this wait for a QR. Upload it on the order (Admin → Orders → Upload BDO QR) and they can then scan and pay.
+          Customers who pick this wait for a payment link. Paste it on the order (Admin → Orders → BDO payment link) and they can then open it and pay.
         </div>
       )}
 
@@ -377,7 +377,7 @@ export default function PaymentMethodsPage() {
             <div className="flex items-center gap-2 mb-3">
               <CreditCard className="h-5 w-5 text-violet-500" />
               <h2 className="text-base font-display font-semibold text-espresso">BDO Checkout</h2>
-              <span className="text-xs text-stone-400">(QR uploaded per order)</span>
+              <span className="text-xs text-stone-400">(payment link added per order)</span>
             </div>
             {bdoCheckout.length === 0 ? (
               <div className="border-2 border-dashed border-stone-200 rounded-2xl p-8 text-center text-stone-400 text-sm">

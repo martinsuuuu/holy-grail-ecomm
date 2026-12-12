@@ -37,7 +37,7 @@ export function getOrderStatusColor(status: string): string {
 export function getOrderStatusLabel(status: string): string {
   const labels: Record<string, string> = {
     SALES_ORDER: 'Sales Order (Reserved)',
-    AWAITING_QR: 'Awaiting BDO QR',
+    AWAITING_QR: 'Awaiting BDO Link',
     PENDING_DEPOSIT: 'Pending Deposit',
     DEPOSIT_SUBMITTED: 'Deposit Submitted',
     WAITING_FOR_ARRIVAL: 'Waiting for Arrival',

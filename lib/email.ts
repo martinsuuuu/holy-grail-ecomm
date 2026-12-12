@@ -200,7 +200,7 @@ export async function sendOrderPlacedEmail({
        ${
          awaitingQr
            ? `<p style="background: #f6f1e7; padding: 12px 14px; border-radius: 8px; font-size: 14px;">
-         <strong>Next step:</strong> we're preparing your BDO Checkout QR. We'll email and notify you as soon as it's ready to scan —
+         <strong>Next step:</strong> we're preparing your BDO Checkout payment link. We'll email and notify you as soon as it's ready —
          your items are reserved in the meantime.
        </p>`
            : `<p style="background: #f6f1e7; padding: 12px 14px; border-radius: 8px; font-size: 14px;">
@@ -243,13 +243,14 @@ export async function sendAppointmentBookedEmail({
   );
 }
 
-export async function sendBdoQrReadyEmail({
+export async function sendBdoPaymentLinkEmail({
   to,
   name,
   orderRef,
   orderId,
   total,
   depositDeadline,
+  paymentLink,
 }: {
   to: string;
   name: string;
@@ -257,6 +258,7 @@ export async function sendBdoQrReadyEmail({
   orderId: string;
   total: number;
   depositDeadline: Date;
+  paymentLink: string;
 }): Promise<void> {
   const deadline = depositDeadline.toLocaleString('en-US', {
     timeZone: 'Asia/Manila',
@@ -267,15 +269,16 @@ export async function sendBdoQrReadyEmail({
   });
   await send(
     to,
-    `Your BDO Checkout QR for order #${orderRef} is ready`,
+    `Your BDO Checkout payment link for order #${orderRef} is ready`,
     layout(
-      'Your payment QR is ready',
+      'Your payment link is ready',
       `<p>Hi ${escapeHtml(name)},</p>
-       <p>The BDO Checkout QR for order <strong>#${orderRef}</strong> is now available. Scan it to pay <strong>${peso(total)}</strong>, then upload your proof of payment on the order page.</p>
+       <p>The BDO Checkout payment link for order <strong>#${orderRef}</strong> is now available. Use it to pay <strong>${peso(total)}</strong>, then upload your proof of payment on the order page.</p>
+       ${button(paymentLink, 'Pay with BDO')}
        <p style="background: #f6f1e7; padding: 12px 14px; border-radius: 8px; font-size: 14px;">
          Please complete payment by <strong>${deadline} (PH time)</strong>. Orders without a deposit by then are released automatically.
        </p>
-       ${button(`${appUrl()}/account/orders/${orderId}#order-status`, 'Open my order')}`
+       <p style="font-size: 13px;"><a href="${orderLink(orderId)}" style="color: #0B3D2E;">View my order</a></p>`
     )
   );
 }

@@ -4,7 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { orders, products, notifications, paymentMethods, orderStatusHistory, users } from '@/db/schema';
 import { eq, sql, asc } from 'drizzle-orm';
-import { sendBdoQrReadyEmail, sendOrderPaidEmail, sendOrderShippedEmail, sendOrderDeliveredEmail } from '@/lib/email';
+import { sendBdoPaymentLinkEmail, sendOrderPaidEmail, sendOrderShippedEmail, sendOrderDeliveredEmail } from '@/lib/email';
 import { deliveryLabel } from '@/lib/delivery';
 import { isBackOffice } from '@/lib/roles';
 
@@ -57,7 +57,7 @@ export async function PATCH(
   }
 
   const body = await request.json();
-  const { status, depositConfirmed, paymentQr, trackingUrl } = body;
+  const { status, depositConfirmed, paymentLink, trackingUrl } = body;
 
   // Marking an order shipped needs the courier tracking link — it's what the customer's email carries
   let cleanTrackingUrl: string | null = null;
@@ -96,6 +96,7 @@ export async function PATCH(
   // otherwise a cancelled order's reservation is never returned to the pool.
   let releaseReserved = false;
   let qrReleased = false;
+  let paymentLinkForEmail = '';
 
   if (isBackOffice(session.user.role)) {
     if (status) {
@@ -134,14 +135,22 @@ export async function PATCH(
       }
     }
 
-    // BDO Checkout: staff upload the QR for this order. The first upload releases the order
-    // to the customer and starts their 24-hour deposit window; later uploads just replace it.
-    if (paymentQr !== undefined) {
-      if (typeof paymentQr !== 'string' || !paymentQr.startsWith('data:image/') || paymentQr.length > 4_000_000) {
-        return NextResponse.json({ error: 'Upload a valid QR image (under about 3 MB)' }, { status: 400 });
+    // BDO Checkout: staff enter the payment link for this order. The first link releases the order
+    // to the customer and starts their 24-hour deposit window; later saves just replace it.
+    if (paymentLink !== undefined) {
+      let cleanLink: string;
+      try {
+        const u = new URL(String(paymentLink).trim());
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error('bad protocol');
+        cleanLink = u.toString();
+      } catch {
+        return NextResponse.json({ error: 'Enter the BDO payment link (starting with https://)' }, { status: 400 });
+      }
+      if (cleanLink.length > 1000) {
+        return NextResponse.json({ error: 'That link is too long' }, { status: 400 });
       }
       if (order.status !== 'AWAITING_QR' && order.status !== 'PENDING_DEPOSIT') {
-        return NextResponse.json({ error: 'A QR can only be added while the order is awaiting payment' }, { status: 400 });
+        return NextResponse.json({ error: 'A payment link can only be added while the order is awaiting payment' }, { status: 400 });
       }
       const pmRow = order.paymentMethodId
         ? (await db.select().from(paymentMethods).where(eq(paymentMethods.id, order.paymentMethodId)).limit(1))[0]
@@ -150,20 +159,21 @@ export async function PATCH(
         return NextResponse.json({ error: 'This order does not use BDO Checkout' }, { status: 400 });
       }
 
-      updateData.paymentQr = paymentQr;
+      updateData.paymentLink = cleanLink;
       if (order.status === 'AWAITING_QR') {
         qrReleased = true;
+        paymentLinkForEmail = cleanLink;
         updateData.status = 'PENDING_DEPOSIT';
         updateData.reservationExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
-        historyNote = 'BDO Checkout QR uploaded — customer can now pay';
+        historyNote = 'BDO Checkout payment link added — customer can now pay';
         pendingNotification = {
           userId: order.userId,
-          title: 'BDO Checkout QR Ready',
-          message: `The BDO Checkout QR for your order #${order.id.slice(-8).toUpperCase()} is ready. Scan it to pay and upload your proof of payment within 24 hours.`,
+          title: 'BDO Payment Link Ready',
+          message: `The BDO Checkout payment link for your order #${order.id.slice(-8).toUpperCase()} is ready. Open it to pay, then upload your proof of payment within 24 hours.`,
           type: 'ORDER',
         };
       } else {
-        historyNote = 'BDO Checkout QR replaced';
+        historyNote = 'BDO Checkout payment link replaced';
       }
     }
 
@@ -269,17 +279,18 @@ export async function PATCH(
     try {
       const customer = await db.query.users.findFirst({ where: eq(users.id, order.userId), columns: { name: true, email: true } });
       if (customer?.email) {
-        await sendBdoQrReadyEmail({
+        await sendBdoPaymentLinkEmail({
           to: customer.email,
           name: customer.name ?? 'there',
           orderRef: order.id.slice(-8).toUpperCase(),
           orderId: order.id,
           total: order.totalAmount,
           depositDeadline: updateData.reservationExpiry as Date,
+          paymentLink: paymentLinkForEmail,
         });
       }
     } catch (e) {
-      console.error('[email] BDO QR ready email failed', e);
+      console.error('[email] BDO payment link email failed', e);
     }
   }
 

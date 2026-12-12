@@ -143,7 +143,7 @@ export async function POST(request: NextRequest) {
 
   totalAmount = Math.max(totalAmount - discountAmount, 0);
 
-  // BDO Checkout needs staff to upload a QR for this order before the customer can pay,
+  // BDO Checkout needs staff to add a payment link for this order before the customer can pay,
   // so the 24-hour deposit window only starts once the QR is ready (see PATCH /api/orders/[id]).
   const awaitingQr = pm.type === 'BDO_CHECKOUT';
   const reservationExpiry = awaitingQr
@@ -186,7 +186,7 @@ export async function POST(request: NextRequest) {
   // Create notifications
   await db.insert(notifications).values({
     title: 'New Order Placed',
-    message: `Order #${order.id.slice(-8).toUpperCase()} placed by ${session.user.name}. Total: ₱${totalAmount.toFixed(2)}${awaitingQr ? ' — BDO Checkout: upload the payment QR.' : ''}`,
+    message: `Order #${order.id.slice(-8).toUpperCase()} placed by ${session.user.name}. Total: ₱${totalAmount.toFixed(2)}${awaitingQr ? ' — BDO Checkout: add the payment link.' : ''}`,
     type: 'ORDER',
   });
 
@@ -194,7 +194,7 @@ export async function POST(request: NextRequest) {
     userId: session.user.id,
     title: 'Order Confirmed',
     message: awaitingQr
-      ? `Your order #${order.id.slice(-8).toUpperCase()} has been placed. We're preparing your BDO Checkout QR — you'll be notified as soon as it's ready to scan.`
+      ? `Your order #${order.id.slice(-8).toUpperCase()} has been placed. We're preparing your BDO Checkout payment link — you'll be notified as soon as it's ready.`
       : `Your order #${order.id.slice(-8).toUpperCase()} has been placed. Please submit deposit proof within 24 hours.`,
     type: 'ORDER',
   });
@@ -202,7 +202,7 @@ export async function POST(request: NextRequest) {
   await db.insert(orderStatusHistory).values({
     orderId: order.id,
     status: order.status,
-    note: awaitingQr ? 'Order placed by customer — waiting for BDO Checkout QR' : 'Order placed by customer',
+    note: awaitingQr ? 'Order placed by customer — waiting for BDO Checkout payment link' : 'Order placed by customer',
     actorId: session.user.id,
     actorName: session.user.name ?? session.user.email ?? 'Customer',
     actorRole: session.user.role,

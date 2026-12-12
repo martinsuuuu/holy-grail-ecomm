@@ -38,6 +38,7 @@ interface OrderDetail {
   paymentMethodName: string | null;
   paymentMethod: PaymentMethod | null;
   paymentQr?: string | null;
+  paymentLink?: string | null;
   trackingUrl?: string | null;
   user: {
     id: string;
@@ -189,11 +190,11 @@ export default function OrderDetailPage() {
         { key: 'DELIVERED', label: 'Delivered' },
       ];
 
-  // BDO Checkout adds a waiting step while staff prepare the order's QR
+  // BDO Checkout adds a waiting step while staff prepare the order's payment link
   const statusSteps = isBdoCheckout
     ? [
         { key: 'AWAITING_QR', label: 'Order Placed' },
-        { key: 'PENDING_DEPOSIT', label: 'QR Ready' },
+        { key: 'PENDING_DEPOSIT', label: 'Link Ready' },
         ...baseSteps.slice(1),
       ]
     : baseSteps;
@@ -315,16 +316,16 @@ export default function OrderDetailPage() {
           </div>
         )}
 
-        {/* BDO Checkout — waiting for staff to upload this order's QR */}
+        {/* BDO Checkout — waiting for staff to add this order's payment link */}
         {order.status === 'AWAITING_QR' && (
           <div className="bg-violet-50 border border-violet-200 rounded-2xl p-6 mb-4 flex items-start gap-4">
             <Clock className="h-6 w-6 text-violet-600 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-display font-semibold text-violet-900">Preparing your BDO Checkout QR</p>
+              <p className="font-display font-semibold text-violet-900">Preparing your BDO Checkout payment link</p>
               <p className="text-sm text-violet-800 mt-1">
-                Your order is placed and your items are reserved. Our team is generating the payment QR for
-                {' '}{formatCurrency(order.totalAmount)} — you&apos;ll get a notification and email as soon as it&apos;s ready to scan.
-                Check back here; this page will show the QR once it&apos;s available.
+                Your order is placed and your items are reserved. Our team is preparing the payment link for
+                {' '}{formatCurrency(order.totalAmount)} — you&apos;ll get a notification and email as soon as it&apos;s ready.
+                Check back here; this page will show a Pay button once it&apos;s available.
               </p>
             </div>
           </div>
@@ -431,6 +432,22 @@ export default function OrderDetailPage() {
 
               {order.paymentMethod ? (
                 <div className="space-y-4">
+                  {order.paymentLink && (
+                    <div className="rounded-xl bg-violet-50 border border-violet-200 p-4 text-center">
+                      <p className="text-xs text-violet-800 mb-1">Amount to pay</p>
+                      <p className="font-bold text-primary-700 text-lg mb-3">{formatCurrency(order.totalAmount)}</p>
+                      <a
+                        href={order.paymentLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-primary inline-flex items-center justify-center gap-2 w-full"
+                      >
+                        Pay with BDO
+                      </a>
+                      <p className="text-xs text-violet-800 mt-2">Opens BDO&apos;s secure payment page. After paying, upload your proof on the left.</p>
+                    </div>
+                  )}
+
                   {/* Account details */}
                   {(order.paymentMethod.accountName || order.paymentMethod.accountNumber) && (
                     <div className="bg-stone-50 rounded-xl p-4 space-y-2">
