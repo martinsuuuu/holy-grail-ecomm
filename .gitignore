@@ -27,3 +27,5 @@ public/logo-mark-new.png
 .env.vercel
 *-backup-*.json
 holygrail-deploy*.zip
+
+.env.r2

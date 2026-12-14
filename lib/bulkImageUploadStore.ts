@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { upload } from '@vercel/blob/client';
+import { upload } from '@/lib/uploadClient';
 import { resizeImageFile } from '@/lib/image';
 
 export type BulkUploadJobStatus = 'queued' | 'uploading' | 'done' | 'error';

@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react';
 import { formatCurrency } from '@/lib/utils';
 import { Plus, Search, Edit, Trash2, Package, AlertTriangle, Upload, X, ShoppingBag, Truck, ChevronLeft, ChevronRight, Loader2, UploadCloud, Download, FileSpreadsheet } from 'lucide-react';
 import ProductBarcode from '@/components/admin/ProductBarcode';
-import { upload } from '@vercel/blob/client';
+import { upload } from '@/lib/uploadClient';
 import { resizeImageFile } from '@/lib/image';
 import { useBulkUploadStore } from '@/lib/bulkImageUploadStore';
 import { exportProductsToExcel, downloadProductTemplate, parseProductsFile } from '@/lib/productSheet';
