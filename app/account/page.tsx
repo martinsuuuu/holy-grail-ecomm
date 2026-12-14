@@ -10,6 +10,7 @@ import { formatCurrency, formatDateTime, getOrderStatusColor, getOrderStatusLabe
 import { formatHourRange, APPOINTMENT_STATUS_LABEL, APPOINTMENT_STATUS_COLOR } from '@/lib/appointments';
 import { ShoppingBag, Clock, ChevronRight, Package, User, Phone, MapPin, Lock, Save, Pencil, X, CalendarCheck, Calendar } from 'lucide-react';
 import AddressForm from '@/components/AddressForm';
+import DeleteAccountSection from '@/components/DeleteAccountSection';
 import { AddressData, EMPTY_ADDRESS, displayAddress, parseAddress } from '@/lib/address';
 
 interface Order {
@@ -428,6 +429,8 @@ export default function AccountPage() {
             </div>
           </div>
         )}
+
+        <DeleteAccountSection />
       </div>
     </div>
   );
