@@ -236,6 +236,15 @@ export const notificationsRelations = relations(notifications, ({ one }) => ({
   user: one(users, { fields: [notifications.userId], references: [users.id] }),
 }));
 
+// Phones that have allowed push notifications (one row per device token)
+export const deviceTokens = pgTable('device_tokens', {
+  id: text('id').primaryKey().$defaultFn(() => createId()),
+  userId: text('user_id').notNull().references(() => users.id),
+  token: text('token').notNull().unique(),
+  platform: text('platform').notNull(), // 'ios' | 'android'
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
 export const wishlistItems = pgTable('wishlist_items', {
   id: text('id').primaryKey().$defaultFn(() => createId()),
   userId: text('user_id').notNull().references(() => users.id),

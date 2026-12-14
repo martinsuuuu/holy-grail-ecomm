@@ -1,5 +1,6 @@
 import { DELIVERY_VALUES, deliveryLabel } from '@/lib/delivery';
 import { sendOrderPlacedEmail } from '@/lib/email';
+import { sendPushToUser } from '@/lib/push';
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
@@ -198,6 +199,15 @@ export async function POST(request: NextRequest) {
       : `Your order #${order.id.slice(-8).toUpperCase()} has been placed. Please submit deposit proof within 24 hours.`,
     type: 'ORDER',
   });
+
+  void sendPushToUser(
+    session.user.id,
+    'Order placed',
+    awaitingQr
+      ? `Order #${order.id.slice(-8).toUpperCase()} is placed. We're preparing your BDO payment link.`
+      : `Order #${order.id.slice(-8).toUpperCase()} is placed. Please submit your deposit within 24 hours.`,
+    { orderId: order.id }
+  );
 
   await db.insert(orderStatusHistory).values({
     orderId: order.id,

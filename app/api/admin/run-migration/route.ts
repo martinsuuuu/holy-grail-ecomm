@@ -34,6 +34,7 @@ export async function GET() {
     `ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipped_at timestamp`,
     `ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_qr text`,
     `ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_link text`,
+    `CREATE TABLE IF NOT EXISTS device_tokens (id text PRIMARY KEY, user_id text NOT NULL REFERENCES users(id), token text NOT NULL UNIQUE, platform text NOT NULL, created_at timestamp NOT NULL DEFAULT now())`,
     `ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_url text`,
     `ALTER TABLE orders ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'WEBSITE'`,
     `CREATE TABLE IF NOT EXISTS payment_methods (id text PRIMARY KEY, type text NOT NULL, name text NOT NULL, account_name text, account_number text, qr_code text, is_active boolean NOT NULL DEFAULT true, sort_order integer NOT NULL DEFAULT 0, created_at timestamp NOT NULL DEFAULT now())`,

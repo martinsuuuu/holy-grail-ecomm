@@ -6,6 +6,7 @@ import { orders, products, notifications, paymentMethods, orderStatusHistory, us
 import { eq, sql, asc } from 'drizzle-orm';
 import { sendBdoPaymentLinkEmail, sendOrderPaidEmail, sendOrderShippedEmail, sendOrderDeliveredEmail } from '@/lib/email';
 import { deliveryLabel } from '@/lib/delivery';
+import { sendPushToUser } from '@/lib/push';
 import { isBackOffice } from '@/lib/roles';
 
 export async function GET(
@@ -120,6 +121,12 @@ export async function PATCH(
 
       if (status === 'DELIVERED') {
         historyNote = 'Marked as delivered';
+        pendingNotification = {
+          userId: order.userId,
+          title: 'Order Delivered',
+          message: `Your order #${order.id.slice(-8).toUpperCase()} has been delivered. Thank you for shopping with Holy Grail!`,
+          type: 'ORDER',
+        };
       }
 
       if (status === 'SHIPPED') {
@@ -254,6 +261,8 @@ export async function PATCH(
   if (pendingNotification) {
     try {
       await db.insert(notifications).values(pendingNotification);
+      // Also buzz the customer's phone if they have the app (no-op unless push is configured)
+      void sendPushToUser(pendingNotification.userId, pendingNotification.title, pendingNotification.message, { orderId: order.id });
     } catch {
       // Notification failure should not affect the order status update
     }

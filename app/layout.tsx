@@ -6,6 +6,7 @@ import { authOptions } from '@/lib/auth';
 import SessionProvider from '@/components/SessionProvider';
 import StoreHydration from '@/components/StoreHydration';
 import SplashScreen from '@/components/SplashScreen';
+import PushRegistration from '@/components/PushRegistration';
 import CapacitorBridge from '@/components/CapacitorBridge';
 import { fetchSiteConfig } from '@/lib/siteConfigServer';
 import { getThemePreset, getFontOption, hexToRgbTriple } from '@/lib/siteConfig';
@@ -87,6 +88,7 @@ export default async function RootLayout({
         <CapacitorBridge />
         <SessionProvider session={session}>
           <StoreHydration />
+          <PushRegistration />
           {children}
         </SessionProvider>
       </body>

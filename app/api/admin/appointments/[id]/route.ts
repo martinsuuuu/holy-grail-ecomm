@@ -6,6 +6,7 @@ import { appointments, notifications } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { formatHourRange } from '@/lib/appointments';
 import { sendAppointmentConfirmedEmail, sendAppointmentCancelledEmail } from '@/lib/email';
+import { sendPushToUser } from '@/lib/push';
 import { isBackOffice } from '@/lib/roles';
 
 const VALID_STATUSES = ['PENDING', 'CONFIRMED', 'CANCELLED', 'COMPLETED'];
@@ -49,6 +50,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
           message: `Your showroom appointment on ${dateLabel}, ${timeLabel} has been confirmed. We look forward to seeing you!`,
           type: 'APPOINTMENT',
         });
+        void sendPushToUser(updated.userId, 'Appointment Confirmed', `Your showroom appointment on ${dateLabel}, ${timeLabel} is confirmed.`);
       } catch {
         // Notification failure shouldn't block the status update
       }
@@ -82,6 +84,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
           message: `We're unable to accommodate your showroom appointment on ${dateLabel}, ${timeLabel}. Please check your email — we'd be happy to help you rebook.`,
           type: 'APPOINTMENT',
         });
+        void sendPushToUser(updated.userId, 'Appointment Update', `We're unable to accommodate your appointment on ${dateLabel}, ${timeLabel}. Please check your email.`);
       } catch {
         // Notification failure shouldn't block the status update
       }
