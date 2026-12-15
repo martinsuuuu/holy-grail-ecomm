@@ -26,7 +26,7 @@
 - Account deletion: in-app (Account → Delete my account); web URL: https://holygrail.ph/privacy
 - Payments: physical goods (Play billing not required)
 - App access: provide demo login in "App access"
-  Email: <FILL IN>  Password: <FILL IN>
+  Email: appreview@holygrail.ph  Password: Review-9dfc92-2026
 
 ## Not yet done on Android
 - Push notifications need Firebase (google-services.json + FCM); skipped for v1.

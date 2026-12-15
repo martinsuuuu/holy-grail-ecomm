@@ -41,8 +41,8 @@ Holy Grail PH is an online store for authenticated pre-loved luxury goods based 
 Payments: all items are physical goods. Customers pay by GCash, bank transfer or BDO Checkout (an external payment link), then upload proof of payment, so In-App Purchase does not apply (guideline 3.1.3(e), physical goods).
 
 Demo account (customer):
-  Email: <FILL IN>
-  Password: <FILL IN>
+  Email: appreview@holygrail.ph
+  Password: Review-9dfc92-2026
 
 How to test:
 1. Sign in with the demo account.
