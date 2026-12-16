@@ -24,7 +24,11 @@ export default function CapacitorBridge() {
       // space instead avoids needing safe-area-aware CSS across the site.
       const { StatusBar, Style } = await import('@capacitor/status-bar');
       StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
-      StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
+      // Android 15+ forces edge-to-edge and ignores the bar color, so the page's own (light)
+      // background shows behind the bar and needs dark icons; older Android honors the green.
+      const androidVersion = Number(/Android (\d+)/.exec(navigator.userAgent)?.[1] ?? 0);
+      const lightBar = Capacitor.getPlatform() === 'android' && androidVersion >= 15;
+      StatusBar.setStyle({ style: lightBar ? Style.Light : Style.Dark }).catch(() => {});
       StatusBar.setBackgroundColor({ color: '#0B3D2E' }).catch(() => {});
 
       // Android has no in-app back button of its own — without this, the
