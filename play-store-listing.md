@@ -23,7 +23,7 @@
 ## App content (Play Console declarations)
 - Ads: No · Target audience: 18+ · Content rating questionnaire: Shopping, no objectionable content
 - Data safety: collects name, email, phone, address, purchase history, photos (payment proof), user ID; encrypted in transit; users can request deletion
-- Account deletion: in-app (Account → Delete my account); web URL: https://holygrail.ph/privacy
+- Account deletion: in-app (Account → Delete my account); web URL: https://holygrail.ph/delete-account
 - Payments: physical goods (Play billing not required)
 - App access: provide demo login in "App access"
   Email: appreview@holygrail.ph  Password: Review-9dfc92-2026

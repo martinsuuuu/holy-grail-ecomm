@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { users, orders, appointments, notifications, wishlistItems, emailTokens } from '@/db/schema';
+import { users, orders, appointments, notifications, wishlistItems, emailTokens, deviceTokens } from '@/db/schema';
 import { eq, and, notInArray, inArray } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { createId } from '@paralleldrive/cuid2';
@@ -41,6 +41,7 @@ export async function DELETE(request: NextRequest) {
     await tx.delete(wishlistItems).where(eq(wishlistItems.userId, user.id));
     await tx.delete(notifications).where(eq(notifications.userId, user.id));
     await tx.delete(emailTokens).where(eq(emailTokens.userId, user.id));
+    await tx.delete(deviceTokens).where(eq(deviceTokens.userId, user.id));
 
     // Open appointments are cancelled; every appointment loses its personal details
     await tx.update(appointments)
