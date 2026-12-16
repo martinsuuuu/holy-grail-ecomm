@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Holy Grail</string>
     <string name="title_activity_main">Holy Grail</string>
-    <string name="package_name">com.holygrail.app</string>
-    <string name="custom_url_scheme">com.holygrail.app</string>
+    <string name="package_name">ph.holygrail.app</string>
+    <string name="custom_url_scheme">ph.holygrail.app</string>
 </resources>

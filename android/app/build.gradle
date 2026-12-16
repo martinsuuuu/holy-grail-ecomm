@@ -8,7 +8,7 @@ android {
     namespace = "com.holygrail.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.holygrail.app"
+        applicationId "ph.holygrail.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 2

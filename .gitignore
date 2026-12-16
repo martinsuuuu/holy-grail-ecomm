@@ -29,3 +29,5 @@ public/logo-mark-new.png
 holygrail-deploy*.zip
 
 .env.r2
+
+*.aab

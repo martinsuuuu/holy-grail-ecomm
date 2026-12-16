@@ -1,7 +1,7 @@
 # Holy Grail — Google Play listing (draft)
 
 ## Build
-- Package: com.holygrail.app, versionCode 2, versionName 1.0
+- Package: ph.holygrail.app (Android only; iOS uses a different bundle ID), versionCode 2, versionName 1.0
 - Signed AAB: `mobile-assets/holygrail-1.0-v2.aab` (gitignored by *.aab; rebuild with `cd android && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew bundleRelease`)
 - Upload key: `~/holygrail-keys/holygrail-upload.jks`, credentials in `android/keystore.properties` (gitignored). BACK THESE UP — enroll in Play App Signing so a lost upload key can be reset.
 - Bump `versionCode` in android/app/build.gradle for every new upload.
@@ -29,4 +29,4 @@
   Email: appreview@holygrail.ph  Password: Review-9dfc92-2026
 
 ## Not yet done on Android
-- Push notifications: code is ready (lib/push.ts sends via FCM, app registers its token, POST_NOTIFICATIONS declared). To switch on: create a Firebase project for com.holygrail.app, put `google-services.json` in android/app/, set `FCM_SERVICE_ACCOUNT` (service-account JSON on one line) in Vercel, then rebuild the AAB with a bumped versionCode.
+- Push notifications: code is ready (lib/push.ts sends via FCM, app registers its token, POST_NOTIFICATIONS declared). To switch on: create a Firebase project for ph.holygrail.app, put `google-services.json` in android/app/, set `FCM_SERVICE_ACCOUNT` (service-account JSON on one line) in Vercel, then rebuild the AAB with a bumped versionCode.
