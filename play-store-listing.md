@@ -29,4 +29,4 @@
   Email: appreview@holygrail.ph  Password: Review-9dfc92-2026
 
 ## Not yet done on Android
-- Push notifications need Firebase (google-services.json + FCM); skipped for v1.
+- Push notifications: code is ready (lib/push.ts sends via FCM, app registers its token, POST_NOTIFICATIONS declared). To switch on: create a Firebase project for com.holygrail.app, put `google-services.json` in android/app/, set `FCM_SERVICE_ACCOUNT` (service-account JSON on one line) in Vercel, then rebuild the AAB with a bumped versionCode.

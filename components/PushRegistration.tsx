@@ -4,14 +4,15 @@ import { useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { Capacitor } from '@capacitor/core';
 
-// Runs only inside the iPhone app. Asks permission once the customer is signed in, sends the device
+// Runs only inside the iPhone and Android apps. Asks permission once the customer is signed in, sends the device
 // token to the server, and opens the right order when a notification is tapped.
 export default function PushRegistration() {
   const { data: session } = useSession();
   const userId = session?.user?.id;
 
   useEffect(() => {
-    if (!userId || !Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'ios') return;
+    const platform = Capacitor.getPlatform();
+    if (!userId || !Capacitor.isNativePlatform() || (platform !== 'ios' && platform !== 'android')) return;
 
     let cleanup: (() => void) | undefined;
     (async () => {
@@ -21,7 +22,7 @@ export default function PushRegistration() {
         fetch('/api/push/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token: t.value, platform: 'ios' }),
+          body: JSON.stringify({ token: t.value, platform }),
         }).catch(() => {});
       });
       const tapped = await PushNotifications.addListener('pushNotificationActionPerformed', (action) => {

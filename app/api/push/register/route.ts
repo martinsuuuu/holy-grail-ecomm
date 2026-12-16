@@ -4,14 +4,14 @@ import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { deviceTokens } from '@/db/schema';
 
-// The iPhone app calls this after the customer allows notifications. A token belongs to
+// The iPhone and Android apps call this after the customer allows notifications. A token belongs to
 // whoever signed in last on that phone.
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const { token, platform } = await request.json();
-  if (typeof token !== 'string' || !/^[0-9a-fA-F]{32,200}$/.test(token) || (platform !== 'ios' && platform !== 'android')) {
+  if (typeof token !== 'string' || !/^[A-Za-z0-9:_\-]{32,400}$/.test(token) || (platform !== 'ios' && platform !== 'android')) {
     return NextResponse.json({ error: 'Invalid device token' }, { status: 400 });
   }
 
