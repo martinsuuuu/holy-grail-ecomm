@@ -42,8 +42,9 @@ export function parseAddress(raw: string | null | undefined): AddressData | null
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
-    if (typeof parsed === 'object' && parsed !== null && 'street' in parsed) {
-      return parsed as AddressData;
+    if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+      // Tolerate partial addresses (e.g. no street) so they render as text, not raw JSON
+      return { ...EMPTY_ADDRESS, ...parsed } as AddressData;
     }
   } catch {
     // not valid JSON — treat as plain text
