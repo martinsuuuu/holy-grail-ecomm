@@ -26,8 +26,21 @@ export async function GET(request: NextRequest) {
     conditions.push(eq(products.itemType, itemType));
   }
 
-  if (search) {
-    conditions.push(or(ilike(products.name, `%${search}%`), ilike(products.description, `%${search}%`))!);
+  // Every word must match somewhere (name, description, brand, item type, model, color, SKU...),
+  // so "chanel black bag" finds pieces even when no single field holds the whole phrase.
+  const words = (search ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 8);
+  for (const word of words) {
+    const like = `%${word.replace(/[\\%_]/g, '\\$&')}%`;
+    conditions.push(or(
+      ilike(products.name, like),
+      ilike(products.description, like),
+      ilike(products.category, like),
+      ilike(products.itemType, like),
+      ilike(products.model, like),
+      ilike(products.subcategory, like),
+      ilike(products.color, like),
+      ilike(products.sku, like),
+    )!);
   }
 
   if (inStockOnly) {
