@@ -69,7 +69,7 @@ export default function ManualOrderModal({
 
   const filteredProducts = useMemo(() => {
     const q = productSearch.toLowerCase();
-    if (!q) return availableProducts.slice(0, 8);
+    if (!q) return availableProducts;
     return availableProducts.filter(p =>
       p.name.toLowerCase().includes(q) || (p.sku ?? '').toLowerCase().includes(q)
     ).slice(0, 8);
@@ -241,7 +241,7 @@ export default function ManualOrderModal({
                         className="pl-10 input-field"
                       />
                     </div>
-                    <div className="border border-stone-200 rounded-xl divide-y divide-stone-100 max-h-40 overflow-y-auto">
+                    <div className="border border-stone-200 rounded-xl divide-y divide-stone-100 max-h-72 overflow-y-auto">
                       {filteredCustomers.length === 0 ? (
                         <p className="text-xs text-stone-400 text-center py-4">No customers found</p>
                       ) : (
@@ -303,7 +303,7 @@ export default function ManualOrderModal({
                 className="pl-10 input-field"
               />
             </div>
-            <div className="border border-stone-200 rounded-xl divide-y divide-stone-100 max-h-40 overflow-y-auto">
+            <div className="border border-stone-200 rounded-xl divide-y divide-stone-100 max-h-72 overflow-y-auto">
               {filteredProducts.length === 0 ? (
                 <p className="text-xs text-stone-400 text-center py-4">No in-stock products found</p>
               ) : (
