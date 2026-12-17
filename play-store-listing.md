@@ -1,8 +1,8 @@
 # Holy Grail — Google Play listing (draft)
 
 ## Build
-- Package: ph.holygrail.app (Android only; iOS uses a different bundle ID), versionCode 2, versionName 1.0
-- Signed AAB: `mobile-assets/holygrail-1.0-v2.aab` (gitignored by *.aab; rebuild with `cd android && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew bundleRelease`)
+- Package: ph.holygrail.app (Android only; iOS uses a different bundle ID), versionCode 3, versionName 1.0
+- Signed AAB: `mobile-assets/holygrail-1.0-vc3-ph.aab` (gitignored by *.aab; rebuild with `cd android && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew bundleRelease`)
 - Upload key: `~/holygrail-keys/holygrail-upload.jks`, credentials in `android/keystore.properties` (gitignored). BACK THESE UP — enroll in Play App Signing so a lost upload key can be reset.
 - Bump `versionCode` in android/app/build.gradle for every new upload.
 

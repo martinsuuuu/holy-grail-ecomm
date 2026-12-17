@@ -23,6 +23,7 @@ import {
   LayoutGrid,
   UserCog,
   CalendarCheck,
+  ClipboardList,
 } from 'lucide-react';
 import HGMonogram from './HGMonogram';
 import { STAFF_ALLOWED_ADMIN_PATHS } from '@/lib/roles';
@@ -57,6 +58,7 @@ const NAV_SECTIONS: { label?: string; items: { href: string; label: string; icon
       { href: '/admin/purchase-orders', label: 'Purchase Orders', icon: Truck },
       { href: '/admin/expenses', label: 'Expenses', icon: DollarSign },
       { href: '/admin/sales', label: 'Sales Summary', icon: BarChart3 },
+      { href: '/admin/inventory', label: 'Inventory Report', icon: ClipboardList },
     ],
   },
   {
