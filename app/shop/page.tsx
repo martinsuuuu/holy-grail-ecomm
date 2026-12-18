@@ -16,6 +16,7 @@ interface Product {
   name: string;
   description: string | null;
   price: number;
+  srp?: number | null;
   stock: number;
   reserved: number;
   category: string | null;
@@ -48,6 +49,14 @@ function ShopPageInner() {
   const [showAllCollection, setShowAllCollection] = useState(false);
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const filterPanelRef = useRef<HTMLDivElement>(null);
+
+  // After picking a brand/category in the filter, bring the product grid back
+  // into view so the visitor doesn't have to scroll down to see the result.
+  const focusCollection = () => {
+    setTimeout(() => {
+      document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
+  };
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -327,7 +336,7 @@ function ShopPageInner() {
                   <label className="block text-xs font-semibold uppercase tracking-widest text-espresso/50 mb-1.5">Brand</label>
                   <select
                     value={selectedCategory}
-                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    onChange={(e) => { setSelectedCategory(e.target.value); focusCollection(); }}
                     className="w-full text-sm border border-stone-200 rounded-xl px-3 py-2 text-espresso bg-white focus:outline-none focus:ring-2 focus:ring-primary-300"
                   >
                     <option value="all">All Brands</option>
@@ -341,7 +350,7 @@ function ShopPageInner() {
                   <label className="block text-xs font-semibold uppercase tracking-widest text-espresso/50 mb-1.5">Category</label>
                   <select
                     value={selectedItemType}
-                    onChange={(e) => setSelectedItemType(e.target.value)}
+                    onChange={(e) => { setSelectedItemType(e.target.value); focusCollection(); }}
                     className="w-full text-sm border border-stone-200 rounded-xl px-3 py-2 text-espresso bg-white focus:outline-none focus:ring-2 focus:ring-primary-300"
                   >
                     <option value="all">All Categories</option>
@@ -400,7 +409,7 @@ function ShopPageInner() {
           {/* Active filter chips — only the ones actually selected, not the whole list */}
           {selectedCategory !== 'all' && (
             <button
-              onClick={() => setSelectedCategory('all')}
+              onClick={() => { setSelectedCategory('all'); focusCollection(); }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-50 text-primary-800 text-sm font-medium hover:bg-primary-100 transition-colors"
             >
               {selectedCategory}
@@ -409,7 +418,7 @@ function ShopPageInner() {
           )}
           {selectedItemType !== 'all' && (
             <button
-              onClick={() => setSelectedItemType('all')}
+              onClick={() => { setSelectedItemType('all'); focusCollection(); }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary-50 text-primary-800 text-sm font-medium hover:bg-primary-100 transition-colors"
             >
               {selectedItemType}

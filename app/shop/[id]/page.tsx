@@ -21,6 +21,7 @@ interface Product {
   name: string;
   description: string | null;
   price: number;
+  srp?: number | null;
   stock: number;
   reserved: number;
   category: string | null;
@@ -51,6 +52,11 @@ export default function ProductDetailPage() {
   const [added, setAdded] = useState(false);
   const [cartPopupItem, setCartPopupItem] = useState<AddedToCartItem | null>(null);
   const closeCartPopup = useCallback(() => setCartPopupItem(null), []);
+  const canEditPrice = session?.user.role === 'ADMIN' || session?.user.role === 'STAFF';
+  const [editingPrice, setEditingPrice] = useState(false);
+  const [priceForm, setPriceForm] = useState({ price: '', srp: '' });
+  const [priceSaving, setPriceSaving] = useState(false);
+  const [priceError, setPriceError] = useState('');
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -286,8 +292,87 @@ export default function ProductDetailPage() {
                 <p className="text-espresso/70 mb-6 leading-relaxed">{product.description}</p>
               )}
 
-              <div className="text-lg font-medium text-espresso/60 mb-6">
-                {formatCurrency(product.price)}
+              <div className="mb-6">
+                <div className="flex items-baseline gap-3 flex-wrap">
+                  <span className="text-xl font-semibold text-espresso">{formatCurrency(product.price)}</span>
+                  {product.srp != null && product.srp > product.price && (
+                    <>
+                      <span className="text-base text-espresso/40 line-through">{formatCurrency(product.srp)}</span>
+                      <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                        Save {Math.round((1 - product.price / product.srp) * 100)}%
+                      </span>
+                    </>
+                  )}
+                </div>
+
+                {canEditPrice && !editingPrice && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPriceForm({ price: String(product.price), srp: product.srp != null ? String(product.srp) : '' });
+                      setPriceError('');
+                      setEditingPrice(true);
+                    }}
+                    className="mt-2 text-sm text-primary-700 underline underline-offset-2"
+                  >
+                    Edit price
+                  </button>
+                )}
+
+                {canEditPrice && editingPrice && (
+                  <div className="mt-3 p-4 border border-stone-200 rounded-xl space-y-3 max-w-sm">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-widest text-espresso/50 mb-1">SRP (original price)</label>
+                      <input
+                        type="number" min="0" step="0.01"
+                        value={priceForm.srp}
+                        onChange={(e) => setPriceForm({ ...priceForm, srp: e.target.value })}
+                        placeholder="Leave empty for no discount"
+                        className="w-full text-sm border border-stone-200 rounded-xl px-3 py-2"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase tracking-widest text-espresso/50 mb-1">Selling price (discounted)</label>
+                      <input
+                        type="number" min="0" step="0.01"
+                        value={priceForm.price}
+                        onChange={(e) => setPriceForm({ ...priceForm, price: e.target.value })}
+                        className="w-full text-sm border border-stone-200 rounded-xl px-3 py-2"
+                      />
+                    </div>
+                    {priceError && <p className="text-sm text-red-600">{priceError}</p>}
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={priceSaving}
+                        onClick={async () => {
+                          setPriceSaving(true);
+                          setPriceError('');
+                          const res = await fetch(`/api/products/${product.id}`, {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(priceForm),
+                          });
+                          setPriceSaving(false);
+                          if (!res.ok) {
+                            const data = await res.json().catch(() => ({}));
+                            setPriceError(data.error || 'Could not save the price');
+                            return;
+                          }
+                          const saved = await res.json();
+                          setProduct({ ...product, price: saved.price, srp: saved.srp });
+                          setEditingPrice(false);
+                        }}
+                        className="px-4 py-2 rounded-xl bg-espresso text-white text-sm font-medium disabled:opacity-50"
+                      >
+                        {priceSaving ? 'Saving…' : 'Save'}
+                      </button>
+                      <button type="button" onClick={() => setEditingPrice(false)} className="px-4 py-2 rounded-xl border border-stone-200 text-sm">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Stock status */}

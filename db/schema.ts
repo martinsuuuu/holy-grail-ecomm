@@ -39,7 +39,8 @@ export const products = pgTable('products', {
   id: text('id').primaryKey().$defaultFn(() => createId()),
   name: text('name').notNull(),
   description: text('description'),
-  price: doublePrecision('price').notNull(), // SRP
+  price: doublePrecision('price').notNull(), // selling price: the discounted price when `srp` is set
+  srp: doublePrecision('srp'), // suggested retail price; shown slashed when higher than `price`
   stock: integer('stock').notNull().default(0),
   reserved: integer('reserved').notNull().default(0),
   category: text('category'), // brand, e.g. 'Chanel'

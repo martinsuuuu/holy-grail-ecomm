@@ -49,7 +49,7 @@ export async function PUT(
 
   const body = await request.json();
   const {
-    name, description, price, stock, category, itemType, imageUrl, type, etaStart, etaEnd,
+    name, description, price, srp, stock, category, itemType, imageUrl, type, etaStart, etaEnd,
     model, subcategory, color, dimension, size, hardware, stamp, authenticated, costPrice, inclusions,
     images,
   } = body;
@@ -58,6 +58,7 @@ export async function PUT(
     name,
     description,
     price: parseFloat(price),
+    srp: srp !== undefined && srp !== null && srp !== '' && parseFloat(srp) > 0 ? parseFloat(srp) : null,
     stock: parseInt(stock),
     category,
     itemType: itemType || null,
@@ -91,6 +92,36 @@ export async function PUT(
   }
 
   return NextResponse.json(product);
+}
+
+// Quick price edit from the product page: only the selling price and SRP.
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const session = await getServerSession(authOptions);
+  if (!session || !isBackOffice(session.user.role)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const { price, srp } = await request.json();
+  const sellingPrice = parseFloat(price);
+  if (!Number.isFinite(sellingPrice) || sellingPrice < 0) {
+    return NextResponse.json({ error: 'Enter a valid selling price' }, { status: 400 });
+  }
+  const srpValue = srp !== undefined && srp !== null && srp !== '' ? parseFloat(srp) : null;
+  if (srpValue !== null && (!Number.isFinite(srpValue) || srpValue < 0)) {
+    return NextResponse.json({ error: 'Enter a valid SRP' }, { status: 400 });
+  }
+
+  const updated = await db.update(products)
+    .set({ price: sellingPrice, srp: srpValue && srpValue > 0 ? srpValue : null })
+    .where(eq(products.id, params.id))
+    .returning();
+  if (updated.length === 0) {
+    return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+  }
+  return NextResponse.json(updated[0]);
 }
 
 export async function DELETE(

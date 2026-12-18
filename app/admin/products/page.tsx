@@ -17,6 +17,7 @@ interface Product {
   name: string;
   description: string | null;
   price: number;
+  srp?: number | null;
   stock: number;
   reserved: number;
   category: string | null;
@@ -72,6 +73,7 @@ export default function AdminProductsPage() {
     name: '',
     description: '',
     price: '',
+    srp: '',
     stock: '',
     category: '',
     itemType: '',
@@ -244,7 +246,7 @@ export default function AdminProductsPage() {
     setEditingProduct(null);
     setSelectedType('ONHAND');
     setFormData({
-      name: '', description: '', price: '', stock: '', category: '', itemType: '', imageUrl: '', etaStart: '', etaEnd: '',
+      name: '', description: '', price: '', srp: '', stock: '', category: '', itemType: '', imageUrl: '', etaStart: '', etaEnd: '',
       model: '', subcategory: '', color: '', dimension: '', size: '', hardware: '', stamp: '', authenticated: false, costPrice: '', inclusions: '',
       images: [],
     });
@@ -262,6 +264,7 @@ export default function AdminProductsPage() {
       name: product.name,
       description: product.description || '',
       price: product.price.toString(),
+      srp: product.srp != null ? product.srp.toString() : '',
       stock: product.stock.toString(),
       category: product.category || '',
       itemType: product.itemType || '',
@@ -744,7 +747,7 @@ export default function AdminProductsPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="label">SRP (Selling Price) *</label>
+                  <label className="label">Selling Price (discounted) *</label>
                   <input
                     type="number"
                     required
@@ -755,6 +758,20 @@ export default function AdminProductsPage() {
                     className="input-field"
                   />
                 </div>
+                <div>
+                  <label className="label">SRP (shown slashed, optional)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={formData.srp}
+                    onChange={(e) => setFormData({ ...formData, srp: e.target.value })}
+                    className="input-field"
+                    placeholder="Original price"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="label">Stock Quantity</label>
                   <input

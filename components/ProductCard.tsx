@@ -4,12 +4,14 @@ import Link from 'next/link';
 import { Package, Truck, Calendar, Heart } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useWishlistStore } from '@/lib/wishlistStore';
+import { formatCurrency } from '@/lib/utils';
 
 interface Product {
   id: string;
   name: string;
   description: string | null;
   price: number;
+  srp?: number | null;
   stock: number;
   reserved: number;
   category: string | null;
@@ -89,6 +91,12 @@ export default function ProductCard({ product }: { product: Product }) {
         <h3 className="font-medium text-espresso text-sm leading-snug line-clamp-2 group-hover:text-espresso/60 transition-colors">
           {product.name}
         </h3>
+        <div className="mt-1 flex items-baseline gap-2 flex-wrap">
+          <span className="text-sm font-semibold text-espresso">{formatCurrency(product.price)}</span>
+          {product.srp != null && product.srp > product.price && (
+            <span className="text-xs text-espresso/40 line-through">{formatCurrency(product.srp)}</span>
+          )}
+        </div>
         {isPasabuy && product.etaStart && product.etaEnd && (
           <div className="flex items-center gap-1 mt-1.5 text-plum-600 text-xs">
             <Calendar className="h-3 w-3 flex-shrink-0" />

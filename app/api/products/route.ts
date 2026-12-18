@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json();
   const {
-    name, description, price, stock, category, itemType, imageUrl, type, etaStart, etaEnd,
+    name, description, price, srp, stock, category, itemType, imageUrl, type, etaStart, etaEnd,
     model, subcategory, color, dimension, size, hardware, stamp, authenticated, costPrice, inclusions,
     images,
   } = body;
@@ -94,6 +94,7 @@ export async function POST(request: NextRequest) {
     sku,
     description,
     price: parseFloat(price),
+    srp: srp !== undefined && srp !== null && srp !== '' && parseFloat(srp) > 0 ? parseFloat(srp) : null,
     stock: parseInt(stock) || 0,
     category,
     itemType: itemType || null,
