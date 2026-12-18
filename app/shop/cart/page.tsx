@@ -85,6 +85,12 @@ export default function CartPage() {
     setPromoError('');
   };
 
+  // The message sits in the order summary, which can be well off-screen (especially on a phone), so
+  // a failed order looked like nothing happened. Bring it into view whenever one appears.
+  useEffect(() => {
+    if (error) document.getElementById('order-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [error]);
+
   const handlePlaceOrder = async () => {
     if (!session) {
       router.push('/login');
@@ -430,7 +436,7 @@ export default function CartPage() {
                 </div>
 
                 {error && (
-                  <div className="flex items-center gap-2 p-3 bg-red-50 text-red-700 rounded-xl mt-4 text-sm">
+                  <div id="order-error" role="alert" className="flex items-center gap-2 p-3 bg-red-50 text-red-700 rounded-xl mt-4 text-sm">
                     <AlertCircle className="h-4 w-4 flex-shrink-0" />
                     {error}
                   </div>

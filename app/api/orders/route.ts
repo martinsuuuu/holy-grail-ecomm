@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
     const product = productArr[0];
 
     if (!product) {
-      return NextResponse.json({ error: `Product ${item.productId} not found` }, { status: 400 });
+      return NextResponse.json({ error: 'An item in your cart is no longer available. Remove it from the cart and try again.' }, { status: 400 });
     }
 
     const isPasabuy = product.type === 'PASABUY';
