@@ -499,7 +499,6 @@ export default function Navbar() {
             </Link>
             <NavDropdown label="Shop by Brands" categories={categories} hrefFor={categoryHref} featured={featuredByBrand} listLabel="Brands" allLabel="Shop All" allHref="/shop" />
             <CategoryNavDropdown label="Shop by Categories" categories={itemTypeOptions} hrefFor={itemTypeHref} featured={featuredByTypeWithOverrides} allHref="/shop" />
-            <NavDropdown label="Fashion" categories={apparelBrands} hrefFor={apparelBrandHref} featured={featuredApparel} listLabel="Fashion Brands" allLabel="All Fashion" allHref="/shop?itemType=Apparels" />
             <Link href="/about" className="text-espresso/80 hover:text-espresso text-sm font-medium tracking-wide uppercase transition-colors">
               About
             </Link>
@@ -547,9 +546,6 @@ export default function Navbar() {
           </Link>
           <Link href="/shop" className="block py-2 text-espresso/70 hover:text-espresso font-medium" onClick={() => setIsMenuOpen(false)}>
             Shop All
-          </Link>
-          <Link href="/shop?itemType=Apparels" className="block py-2 text-espresso/70 hover:text-espresso font-medium" onClick={() => setIsMenuOpen(false)}>
-            Fashion
           </Link>
           {categories.length > 0 && (
             <div className="py-2">

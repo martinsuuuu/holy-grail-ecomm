@@ -459,12 +459,6 @@ export default function ProductDetailPage() {
                 <div className="mt-6 pt-6 border-t border-stone-200">
                   <h3 className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-3">Product Details</h3>
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-                    {product.condition && (
-                      <div>
-                        <dt className="text-espresso/40 text-xs mb-0.5">Condition</dt>
-                        <dd className="text-espresso">{product.condition}</dd>
-                      </div>
-                    )}
                     {product.subcategory && (
                       <div>
                         <dt className="text-espresso/40 text-xs mb-0.5">Type</dt>
@@ -499,6 +493,12 @@ export default function ProductDetailPage() {
                       <div className="col-span-2">
                         <dt className="text-espresso/40 text-xs mb-0.5">Inclusions</dt>
                         <dd className="text-espresso">{product.inclusions}</dd>
+                      </div>
+                    )}
+                    {product.condition && (
+                      <div className="col-span-2">
+                        <dt className="text-espresso/40 text-xs mb-0.5">Condition</dt>
+                        <dd className="text-espresso">{product.condition}</dd>
                       </div>
                     )}
                   </dl>
