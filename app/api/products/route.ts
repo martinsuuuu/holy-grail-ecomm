@@ -78,9 +78,13 @@ export async function POST(request: NextRequest) {
   const body = await request.json();
   const {
     name, description, price, srp, stock, category, itemType, imageUrl, type, etaStart, etaEnd,
-    model, subcategory, color, dimension, size, hardware, stamp, authenticated, costPrice, inclusions,
+    model, subcategory, color, dimension, size, hardware, stamp, authenticated, costPrice, inclusions, condition,
     images,
   } = body;
+
+  if (srp !== undefined && srp !== null && srp !== '' && parseFloat(srp) > 0 && parseFloat(srp) <= parseFloat(price)) {
+    return NextResponse.json({ error: 'The discounted price must be lower than the SRP. Leave SRP empty for no discount.' }, { status: 400 });
+  }
 
   if (!name || price === undefined) {
     return NextResponse.json({ error: 'Name and price are required' }, { status: 400 });
@@ -112,6 +116,7 @@ export async function POST(request: NextRequest) {
     authenticated: Boolean(authenticated),
     costPrice: session.user.role === 'ADMIN' && costPrice !== undefined && costPrice !== '' ? parseFloat(costPrice) : null,
     inclusions: inclusions || null,
+    condition: condition || null,
   }).returning();
   const product = newProductArr[0];
 

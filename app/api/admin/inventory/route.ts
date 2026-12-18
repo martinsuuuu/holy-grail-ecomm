@@ -24,6 +24,7 @@ export async function GET() {
       type: products.type,
       model: products.model,
       color: products.color,
+      condition: products.condition,
       size: products.size,
       authenticated: products.authenticated,
       stock: products.stock,

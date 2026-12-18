@@ -50,9 +50,9 @@ export function exportInventoryToExcel(items: InventoryItem[]) {
   rollupSheet('By Item Type', 'Item Type', (i) => i.itemType);
 
   const detail = XLSX.utils.aoa_to_sheet([
-    ['SKU', 'Name', 'Brand', 'Item Type', 'Model', 'Color', 'Size', 'Authenticated', 'Status', 'Stock', 'Reserved', 'Available', 'Price (SRP)', 'Cost', 'Retail Value', 'Days in Stock'],
+    ['SKU', 'Name', 'Brand', 'Item Type', 'Model', 'Color', 'Size', 'Condition', 'Authenticated', 'Status', 'Stock', 'Reserved', 'Available', 'Price (SRP)', 'Cost', 'Retail Value', 'Days in Stock'],
     ...items.map((i) => [
-      i.sku ?? '', i.name, i.brand, i.itemType, i.model ?? '', i.color ?? '', i.size ?? '',
+      i.sku ?? '', i.name, i.brand, i.itemType, i.model ?? '', i.color ?? '', i.size ?? '', i.condition ?? '',
       i.authenticated ? 'Yes' : 'No', stockStatus(i),
       i.type === 'PASABUY' ? '' : i.stock, i.type === 'PASABUY' ? '' : i.reserved, i.type === 'PASABUY' ? '' : available(i),
       i.price, i.costPrice ?? '', i.type === 'PASABUY' ? '' : i.price * Math.max(i.stock, 0), daysInStock(i),

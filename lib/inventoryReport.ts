@@ -16,6 +16,7 @@ export interface InventoryItem {
   reserved: number;
   price: number;
   costPrice: number | null;
+  condition?: string | null;
   createdAt: string;
 }
 

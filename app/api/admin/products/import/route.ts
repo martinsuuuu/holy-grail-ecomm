@@ -48,8 +48,13 @@ export async function POST(request: NextRequest) {
       const price = num(r.price);
       const costPrice = num(r.costPrice);
       const stock = num(r.stock);
-      if (Number.isNaN(price) || Number.isNaN(costPrice) || Number.isNaN(stock)) {
-        errors.push({ row: rowNo, error: 'Price, Cost Price and Stock must be numbers' });
+      const srp = num(r.srp);
+      if (Number.isNaN(price) || Number.isNaN(costPrice) || Number.isNaN(stock) || Number.isNaN(srp)) {
+        errors.push({ row: rowNo, error: 'Price, SRP, Cost Price and Stock must be numbers' });
+        continue;
+      }
+      if (srp !== null && srp > 0 && price !== null && srp <= price) {
+        errors.push({ row: rowNo, error: 'The discounted Price must be lower than the SRP' });
         continue;
       }
 
@@ -66,6 +71,8 @@ export async function POST(request: NextRequest) {
         hardware: text(r.hardware),
         stamp: text(r.stamp),
         inclusions: text(r.inclusions),
+        condition: text(r.condition),
+        srp: srp !== null && srp > 0 ? srp : null,
         // A blank Image URL cell must never wipe a photo that was uploaded in the app
         ...(text(r.imageUrl) ? { imageUrl: text(r.imageUrl) } : {}),
         type: String(r.type ?? '').trim().toUpperCase() === 'PASABUY' ? 'PASABUY' : 'ONHAND',

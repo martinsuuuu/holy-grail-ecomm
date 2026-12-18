@@ -38,6 +38,7 @@ interface Product {
   stamp: string | null;
   authenticated: boolean;
   inclusions: string | null;
+  condition?: string | null;
   images?: { id: string; url: string }[];
 }
 
@@ -445,10 +446,16 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Product details — only shown for fields that have a value */}
-              {(product.subcategory || product.color || product.size || product.dimension || product.hardware || product.inclusions) && (
+              {(product.subcategory || product.color || product.size || product.dimension || product.hardware || product.inclusions || product.condition) && (
                 <div className="mt-6 pt-6 border-t border-stone-200">
                   <h3 className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-3">Product Details</h3>
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                    {product.condition && (
+                      <div>
+                        <dt className="text-espresso/40 text-xs mb-0.5">Condition</dt>
+                        <dd className="text-espresso">{product.condition}</dd>
+                      </div>
+                    )}
                     {product.subcategory && (
                       <div>
                         <dt className="text-espresso/40 text-xs mb-0.5">Type</dt>

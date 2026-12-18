@@ -37,6 +37,7 @@ interface Product {
   authenticated: boolean;
   costPrice: number | null;
   inclusions: string | null;
+  condition?: string | null;
   sku: string | null;
   /** Only populated when fetched via the single-product endpoint (i.e.
    *  when opening the edit modal) — the list endpoint omits it. */
@@ -90,6 +91,7 @@ export default function AdminProductsPage() {
     authenticated: false,
     costPrice: '',
     inclusions: '',
+    condition: '',
     images: [] as string[],
   });
   const [isSaving, setIsSaving] = useState(false);
@@ -247,7 +249,7 @@ export default function AdminProductsPage() {
     setSelectedType('ONHAND');
     setFormData({
       name: '', description: '', price: '', srp: '', stock: '', category: '', itemType: '', imageUrl: '', etaStart: '', etaEnd: '',
-      model: '', subcategory: '', color: '', dimension: '', size: '', hardware: '', stamp: '', authenticated: false, costPrice: '', inclusions: '',
+      model: '', subcategory: '', color: '', dimension: '', size: '', hardware: '', stamp: '', authenticated: false, costPrice: '', inclusions: '', condition: '',
       images: [],
     });
     setError('');
@@ -281,6 +283,7 @@ export default function AdminProductsPage() {
       authenticated: Boolean(product.authenticated),
       costPrice: product.costPrice != null ? product.costPrice.toString() : '',
       inclusions: product.inclusions || '',
+      condition: product.condition || '',
       images: [],
     });
     setError('');
@@ -303,7 +306,7 @@ export default function AdminProductsPage() {
     e.preventDefault();
     setError('');
     if (formData.srp && parseFloat(formData.srp) > 0 && parseFloat(formData.srp) <= parseFloat(formData.price)) {
-      setError('SRP must be higher than the selling price (the discounted price). Leave SRP empty for no discount.');
+      setError('The discounted price must be lower than the SRP. Leave SRP empty for no discount.');
       return;
     }
     setIsSaving(true);
@@ -438,12 +441,12 @@ export default function AdminProductsPage() {
           </div>
         </div>
         <div ref={tableScrollRef} className="overflow-x-auto">
-        <table className="w-full min-w-[2250px]">
+        <table className="w-full min-w-[2400px]">
           <thead className="bg-stone-50 border-b border-stone-200">
             <tr>
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase">Actions</th>
-              <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase">Product</th>
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">SKU / Barcode</th>
+              <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase">Product</th>
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Type</th>
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Brand</th>
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Item Type</th>
@@ -458,6 +461,7 @@ export default function AdminProductsPage() {
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">SRP</th>
               {canSeeCost && <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Cost</th>}
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Stock / ETA</th>
+              <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Condition</th>
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Inclusions</th>
             </tr>
           </thead>
@@ -465,7 +469,7 @@ export default function AdminProductsPage() {
             {isLoading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i}>
-                  {Array.from({ length: 18 }).map((_, j) => (
+                  {Array.from({ length: 19 }).map((_, j) => (
                     <td key={j} className="px-6 py-4">
                       <div className="h-4 bg-stone-200 rounded animate-pulse" />
                     </td>
@@ -474,7 +478,7 @@ export default function AdminProductsPage() {
               ))
             ) : products.length === 0 ? (
               <tr>
-                <td colSpan={18} className="px-6 py-12 text-center text-stone-500">
+                <td colSpan={19} className="px-6 py-12 text-center text-stone-500">
                   <Package className="h-8 w-8 mx-auto mb-2 text-stone-300" />
                   <p>No products found</p>
                 </td>
@@ -501,6 +505,9 @@ export default function AdminProductsPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4">
+                      <ProductBarcode sku={product.sku} />
+                    </td>
+                    <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-stone-100 rounded-xl overflow-hidden flex-shrink-0">
                           {product.imageUrl ? (
@@ -518,9 +525,6 @@ export default function AdminProductsPage() {
                           )}
                         </div>
                       </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <ProductBarcode sku={product.sku} />
                     </td>
                     <td className="px-6 py-4">
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${typeMeta.bg} ${typeMeta.color}`}>
@@ -605,6 +609,9 @@ export default function AdminProductsPage() {
                           )}
                         </div>
                       )}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="text-sm text-stone-600 whitespace-nowrap">{product.condition || '—'}</span>
                     </td>
                     <td className="px-6 py-4">
                       <span className="text-sm text-stone-600 whitespace-nowrap">{product.inclusions || '—'}</span>
@@ -943,6 +950,26 @@ export default function AdminProductsPage() {
                     />
                   </div>
                   )}
+                </div>
+
+                <div>
+                  <label className="label">Condition</label>
+                  <input
+                    type="text"
+                    list="condition-options"
+                    placeholder="e.g. Excellent, Very Good, Good"
+                    value={formData.condition}
+                    onChange={(e) => setFormData({ ...formData, condition: e.target.value })}
+                    className="input-field"
+                  />
+                  <datalist id="condition-options">
+                    <option value="Brand New" />
+                    <option value="Like New" />
+                    <option value="Excellent" />
+                    <option value="Very Good" />
+                    <option value="Good" />
+                    <option value="Fair" />
+                  </datalist>
                 </div>
 
                 <div>
