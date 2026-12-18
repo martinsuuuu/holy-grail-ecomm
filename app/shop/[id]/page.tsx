@@ -294,7 +294,7 @@ export default function ProductDetailPage() {
 
               <div className="mb-6">
                 <div className="flex items-baseline gap-3 flex-wrap">
-                  <span className="text-xl font-semibold text-espresso">{formatCurrency(product.price)}</span>
+                  <span className={`text-xl font-semibold ${product.srp != null && product.srp > product.price ? 'text-red-600' : 'text-espresso'}`}>{formatCurrency(product.price)}</span>
                   {product.srp != null && product.srp > product.price && (
                     <>
                       <span className="text-base text-espresso/40 line-through">{formatCurrency(product.srp)}</span>

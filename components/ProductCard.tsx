@@ -92,7 +92,7 @@ export default function ProductCard({ product }: { product: Product }) {
           {product.name}
         </h3>
         <div className="mt-1 flex items-baseline gap-2 flex-wrap">
-          <span className="text-sm font-semibold text-espresso">{formatCurrency(product.price)}</span>
+          <span className={`text-sm font-semibold ${product.srp != null && product.srp > product.price ? 'text-red-600' : 'text-espresso'}`}>{formatCurrency(product.price)}</span>
           {product.srp != null && product.srp > product.price && (
             <span className="text-xs text-espresso/40 line-through">{formatCurrency(product.srp)}</span>
           )}
