@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { products, productImages } from '@/db/schema';
 import { eq, asc } from 'drizzle-orm';
+import { toMediaUrl } from '@/lib/media';
 import { isBackOffice } from '@/lib/roles';
 
 export async function GET(
@@ -31,10 +32,10 @@ export async function GET(
   const isAdmin = session?.user.role === 'ADMIN';
   if (!isAdmin) {
     const { costPrice, ...rest } = product;
-    return NextResponse.json({ ...rest, images });
+    return NextResponse.json({ ...rest, imageUrl: toMediaUrl(rest.imageUrl), images: images.map((i) => ({ ...i, url: toMediaUrl(i.url) })) });
   }
 
-  return NextResponse.json({ ...product, images });
+  return NextResponse.json({ ...product, imageUrl: toMediaUrl(product.imageUrl), images: images.map((i) => ({ ...i, url: toMediaUrl(i.url) })) });
 }
 
 export async function PUT(
@@ -67,7 +68,7 @@ export async function PUT(
     category,
     itemType: itemType || null,
     // No main image chosen but gallery photos exist: use the first one as the preview
-    imageUrl: imageUrl || (Array.isArray(images) && images.length > 0 ? images[0] : imageUrl),
+    imageUrl: toMediaUrl(imageUrl || (Array.isArray(images) && images.length > 0 ? images[0] : imageUrl)),
     type: type === 'PASABUY' ? 'PASABUY' : 'ONHAND',
     etaStart: etaStart ? new Date(etaStart) : null,
     etaEnd: etaEnd ? new Date(etaEnd) : null,
@@ -91,7 +92,7 @@ export async function PUT(
     await db.delete(productImages).where(eq(productImages.productId, params.id));
     if (images.length > 0) {
       await db.insert(productImages).values(
-        images.map((url: string, i: number) => ({ productId: params.id, url, sortOrder: i }))
+        images.map((url: string, i: number) => ({ productId: params.id, url: toMediaUrl(url), sortOrder: i }))
       );
     }
   }

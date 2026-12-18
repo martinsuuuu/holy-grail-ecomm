@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { products, productImages } from '@/db/schema';
 import { eq, gt, or, ilike, desc, asc, sql } from 'drizzle-orm';
+import { toMediaUrl } from '@/lib/media';
 import { isBackOffice } from '@/lib/roles';
 
 export async function GET(request: NextRequest) {
@@ -65,7 +66,9 @@ export async function GET(request: NextRequest) {
   const isAdmin = session?.user.role === 'ADMIN';
   const shaped = isAdmin ? result : result.map(({ costPrice, ...rest }) => rest);
 
-  return NextResponse.json(shaped, { headers: { 'Cache-Control': 'no-store' } });
+  const withMedia = shaped.map((row) => ({ ...row, imageUrl: toMediaUrl(row.imageUrl) }));
+
+  return NextResponse.json(withMedia, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(request: NextRequest) {
@@ -102,7 +105,7 @@ export async function POST(request: NextRequest) {
     stock: parseInt(stock) || 0,
     category,
     itemType: itemType || null,
-    imageUrl: imageUrl || (Array.isArray(images) && images.length > 0 ? images[0] : imageUrl),
+    imageUrl: toMediaUrl(imageUrl || (Array.isArray(images) && images.length > 0 ? images[0] : imageUrl)),
     type: type === 'PASABUY' ? 'PASABUY' : 'ONHAND',
     etaStart: etaStart ? new Date(etaStart) : null,
     etaEnd: etaEnd ? new Date(etaEnd) : null,
@@ -122,7 +125,7 @@ export async function POST(request: NextRequest) {
 
   if (Array.isArray(images) && images.length > 0) {
     await db.insert(productImages).values(
-      images.map((url: string, i: number) => ({ productId: product.id, url, sortOrder: i }))
+      images.map((url: string, i: number) => ({ productId: product.id, url: toMediaUrl(url), sortOrder: i }))
     );
   }
 

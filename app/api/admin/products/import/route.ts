@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { products } from '@/db/schema';
 import { eq, sql } from 'drizzle-orm';
+import { toMediaUrl } from '@/lib/media';
 import { isBackOffice } from '@/lib/roles';
 
 const MAX_ROWS = 2000;
@@ -74,7 +75,7 @@ export async function POST(request: NextRequest) {
         condition: text(r.condition),
         srp: srp !== null && srp > 0 ? srp : null,
         // A blank Image URL cell must never wipe a photo that was uploaded in the app
-        ...(text(r.imageUrl) ? { imageUrl: text(r.imageUrl) } : {}),
+        ...(text(r.imageUrl) ? { imageUrl: toMediaUrl(text(r.imageUrl)) } : {}),
         type: String(r.type ?? '').trim().toUpperCase() === 'PASABUY' ? 'PASABUY' : 'ONHAND',
         authenticated: ['YES', 'TRUE', 'Y', '1'].includes(String(r.authenticated ?? '').trim().toUpperCase()),
         ...(session.user.role === 'ADMIN' ? { costPrice } : {}),
