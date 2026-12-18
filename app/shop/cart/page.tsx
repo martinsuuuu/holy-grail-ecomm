@@ -22,6 +22,7 @@ export default function CartPage() {
   const router = useRouter();
   const { data: session } = useSession();
   const { items, clearCart, getTotalPrice } = useCartStore();
+  const [showShippingNotice, setShowShippingNotice] = useState(false);
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('DHL');
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [paymentMethodsLoaded, setPaymentMethodsLoaded] = useState(false);
@@ -217,8 +218,7 @@ export default function CartPage() {
 
                 <p className="mt-4 text-xs text-espresso/60 flex items-start gap-1.5">
                   <Truck className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
-                  No action needed on your end. After your order is confirmed, our team will arrange the
-                  {' '}{deliveryLabel(deliveryMethod)} booking and update your order with the tracking details.
+                  Shipping fees are excluded from the item price. Kindly coordinate with our Concierge Team for shipping arrangements.
                 </p>
               </div>
 
@@ -447,7 +447,7 @@ export default function CartPage() {
                   </Link>
                 ) : (
                   <button
-                    onClick={handlePlaceOrder}
+                    onClick={() => setShowShippingNotice(true)}
                     disabled={isLoading}
                     className="w-full btn-primary mt-4 py-3 text-base font-semibold"
                   >
@@ -459,6 +459,35 @@ export default function CartPage() {
           </div>
         )}
       </div>
+
+      {/* Shipping fee reminder, shown before the order is actually placed */}
+      {showShippingNotice && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-espresso/80">
+          <div className="bg-white rounded-2xl shadow-warm p-6 max-w-sm w-full">
+            <p className="font-display font-semibold text-espresso flex items-center gap-2 mb-3">
+              <Truck className="h-5 w-5 text-primary-700" />
+              Shipping fee notice
+            </p>
+            <p className="text-sm text-espresso/70 leading-relaxed">
+              Shipping fees are excluded from the item price. Kindly coordinate with our Concierge Team for shipping arrangements.
+            </p>
+            <div className="flex gap-2 mt-5">
+              <button
+                onClick={() => setShowShippingNotice(false)}
+                className="flex-1 py-2.5 rounded-xl border border-stone-200 text-sm font-medium text-espresso"
+              >
+                Go back
+              </button>
+              <button
+                onClick={() => { setShowShippingNotice(false); handlePlaceOrder(); }}
+                className="flex-1 btn-primary py-2.5 text-sm font-semibold"
+              >
+                I understand, place order
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* QR Lightbox */}
       {lightboxQr && (
