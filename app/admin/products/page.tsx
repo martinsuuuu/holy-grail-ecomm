@@ -137,27 +137,58 @@ export default function AdminProductsPage() {
     setImportError('');
     setImportMessage('');
     setIsImportingExcel(true);
+    let rows: Record<string, unknown>[];
     try {
-      const rows = await parseProductsFile(file);
+      rows = await parseProductsFile(file);
+    } catch {
+      setImportError('Could not read that file. Use an .xlsx file made from the template or an export.');
+      setIsImportingExcel(false);
+      if (excelInputRef.current) excelInputRef.current.value = '';
+      return;
+    }
+    try {
       if (rows.length === 0) {
         setImportError('That spreadsheet has no rows to import.');
         return;
       }
-      const res = await fetch('/api/admin/products/import', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rows }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setImportError(data.error || 'Import failed');
-        return;
+      // Sent in small batches so one slow request can't time out halfway and leave the page
+      // reporting a failure for rows that were in fact saved.
+      const BATCH = 40;
+      let created = 0, updated = 0, failed = 0;
+      const problems: string[] = [];
+      for (let start = 0; start < rows.length; start += BATCH) {
+        setImportMessage(`Importing… ${Math.min(start + BATCH, rows.length)} of ${rows.length}`);
+        const res = await fetch('/api/admin/products/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rows: rows.slice(start, start + BATCH) }),
+        });
+        let data: { error?: string; created?: number; updated?: number; failed?: number; errors?: { row: number; error: string }[] };
+        try {
+          data = await res.json();
+        } catch {
+          setImportMessage('');
+          setImportError(`The server took too long to answer after row ${start}. Rows before that were saved. Re-upload the file to finish (rows already saved are simply updated again).`);
+          fetchProducts();
+          return;
+        }
+        if (!res.ok) {
+          setImportMessage('');
+          setImportError(data.error || 'Import failed');
+          fetchProducts();
+          return;
+        }
+        created += data.created ?? 0;
+        updated += data.updated ?? 0;
+        failed += data.failed ?? 0;
+        // Row numbers in a batch are relative to it; shift them back to the spreadsheet row.
+        for (const e of data.errors ?? []) problems.push(`row ${e.row + start}: ${e.error}`);
       }
-      const problems = (data.errors as { row: number; error: string }[]).slice(0, 5).map(e => `row ${e.row}: ${e.error}`).join('; ');
-      setImportMessage(`Imported: ${data.created} added, ${data.updated} updated${data.failed ? `, ${data.failed} skipped (${problems})` : ''}.`);
+      setImportMessage(`Imported: ${created} added, ${updated} updated${failed ? `, ${failed} skipped (${problems.slice(0, 5).join('; ')})` : ''}.`);
       fetchProducts();
     } catch {
-      setImportError('Could not read that file. Use an .xlsx file made from the template or an export.');
+      setImportMessage('');
+      setImportError('The import was interrupted (network problem). Check the product list, then re-upload the file to finish.');
     } finally {
       setIsImportingExcel(false);
       if (excelInputRef.current) excelInputRef.current.value = '';

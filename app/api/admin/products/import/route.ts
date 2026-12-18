@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { products } from '@/db/schema';
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { toMediaUrl } from '@/lib/media';
 import { isBackOffice } from '@/lib/roles';
 
@@ -35,6 +35,13 @@ export async function POST(request: NextRequest) {
   }
   if (rows.length > MAX_ROWS) {
     return NextResponse.json({ error: `Too many rows (max ${MAX_ROWS} per import)` }, { status: 400 });
+  }
+
+  const skuToId = new Map<string, string>();
+  const wantedSkus = rows.map((r: Record<string, unknown>) => text(r?.sku)).filter((s: string | null): s is string => !!s);
+  if (wantedSkus.length > 0) {
+    const found = await db.select({ id: products.id, sku: products.sku }).from(products).where(inArray(products.sku, wantedSkus));
+    for (const f of found) if (f.sku) skuToId.set(f.sku, f.id);
   }
 
   let created = 0;
@@ -85,9 +92,9 @@ export async function POST(request: NextRequest) {
 
       const sku = text(r.sku);
       if (sku) {
-        const existing = await db.select({ id: products.id }).from(products).where(eq(products.sku, sku)).limit(1);
-        if (existing[0]) {
-          await db.update(products).set(values).where(eq(products.id, existing[0].id));
+        const existingId = skuToId.get(sku);
+        if (existingId) {
+          await db.update(products).set(values).where(eq(products.id, existingId));
           updated++;
           continue;
         }
