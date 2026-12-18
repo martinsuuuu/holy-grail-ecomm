@@ -310,7 +310,8 @@ export default function ProductDetailPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setPriceForm({ price: String(product.price), srp: product.srp != null ? String(product.srp) : '' });
+                      const onSale = product.srp != null && product.srp > product.price;
+                      setPriceForm({ srp: String(onSale ? product.srp : product.price), price: onSale ? String(product.price) : '' });
                       setPriceError('');
                       setEditingPrice(true);
                     }}
@@ -328,16 +329,16 @@ export default function ProductDetailPage() {
                         type="number" min="0" step="0.01"
                         value={priceForm.srp}
                         onChange={(e) => setPriceForm({ ...priceForm, srp: e.target.value })}
-                        placeholder="Leave empty for no discount"
                         className="w-full text-sm border border-stone-200 rounded-xl px-3 py-2"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-widest text-espresso/50 mb-1">Selling price (discounted)</label>
+                      <label className="block text-xs font-semibold uppercase tracking-widest text-espresso/50 mb-1">Discounted price (optional)</label>
                       <input
                         type="number" min="0" step="0.01"
                         value={priceForm.price}
                         onChange={(e) => setPriceForm({ ...priceForm, price: e.target.value })}
+                        placeholder="Leave empty if not on sale"
                         className="w-full text-sm border border-stone-200 rounded-xl px-3 py-2"
                       />
                     </div>
@@ -347,12 +348,20 @@ export default function ProductDetailPage() {
                         type="button"
                         disabled={priceSaving}
                         onClick={async () => {
-                          setPriceSaving(true);
                           setPriceError('');
+                          const srpNum = parseFloat(priceForm.srp);
+                          const discountNum = priceForm.price ? parseFloat(priceForm.price) : null;
+                          if (!(srpNum >= 0)) { setPriceError('Enter the SRP.'); return; }
+                          if (discountNum !== null && !(discountNum < srpNum)) {
+                            setPriceError('The discounted price must be lower than the SRP.');
+                            return;
+                          }
+                          setPriceSaving(true);
                           const res = await fetch(`/api/products/${product.id}`, {
                             method: 'PATCH',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(priceForm),
+                            // No discount: the SRP is the selling price.
+                            body: JSON.stringify({ price: discountNum !== null ? discountNum : srpNum, srp: discountNum !== null ? srpNum : '' }),
                           });
                           setPriceSaving(false);
                           if (!res.ok) {

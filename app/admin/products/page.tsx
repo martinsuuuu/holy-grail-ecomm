@@ -265,8 +265,9 @@ export default function AdminProductsPage() {
     setFormData({
       name: product.name,
       description: product.description || '',
-      price: product.price.toString(),
-      srp: product.srp != null ? product.srp.toString() : '',
+      // SRP is the original price; the discounted price is only filled when the product is on sale
+      srp: (product.srp != null && product.srp > product.price ? product.srp : product.price).toString(),
+      price: product.srp != null && product.srp > product.price ? product.price.toString() : '',
       stock: product.stock.toString(),
       category: product.category || '',
       itemType: product.itemType || '',
@@ -305,8 +306,14 @@ export default function AdminProductsPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (formData.srp && parseFloat(formData.srp) > 0 && parseFloat(formData.srp) <= parseFloat(formData.price)) {
-      setError('The discounted price must be lower than the SRP. Leave SRP empty for no discount.');
+    const srpNum = parseFloat(formData.srp);
+    const discountNum = formData.price ? parseFloat(formData.price) : null;
+    if (!(srpNum >= 0)) {
+      setError('Enter the SRP.');
+      return;
+    }
+    if (discountNum !== null && !(discountNum < srpNum)) {
+      setError('The discounted price must be lower than the SRP. Leave it empty if there is no discount.');
       return;
     }
     setIsSaving(true);
@@ -317,7 +324,13 @@ export default function AdminProductsPage() {
     const res = await fetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...formData, type: selectedType }),
+      // No discount: the SRP is the selling price. With a discount: the discounted price sells and the SRP is shown slashed.
+      body: JSON.stringify({
+        ...formData,
+        price: discountNum !== null ? discountNum : srpNum,
+        srp: discountNum !== null ? srpNum : '',
+        type: selectedType,
+      }),
     });
 
     const data = await res.json();
@@ -459,6 +472,7 @@ export default function AdminProductsPage() {
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Stamp</th>
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Authenticated</th>
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">SRP</th>
+              <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Discounted</th>
               {canSeeCost && <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Cost</th>}
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Stock / ETA</th>
               <th className="text-left px-6 py-3 text-xs font-medium text-stone-500 uppercase whitespace-nowrap">Condition</th>
@@ -469,7 +483,7 @@ export default function AdminProductsPage() {
             {isLoading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i}>
-                  {Array.from({ length: 19 }).map((_, j) => (
+                  {Array.from({ length: 20 }).map((_, j) => (
                     <td key={j} className="px-6 py-4">
                       <div className="h-4 bg-stone-200 rounded animate-pulse" />
                     </td>
@@ -478,7 +492,7 @@ export default function AdminProductsPage() {
               ))
             ) : products.length === 0 ? (
               <tr>
-                <td colSpan={19} className="px-6 py-12 text-center text-stone-500">
+                <td colSpan={20} className="px-6 py-12 text-center text-stone-500">
                   <Package className="h-8 w-8 mx-auto mb-2 text-stone-300" />
                   <p>No products found</p>
                 </td>
@@ -568,7 +582,16 @@ export default function AdminProductsPage() {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="font-semibold text-sm text-espresso whitespace-nowrap">{formatCurrency(product.price)}</span>
+                      <span className="font-semibold text-sm text-espresso whitespace-nowrap">
+                        {formatCurrency(product.srp != null && product.srp > product.price ? product.srp : product.price)}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      {product.srp != null && product.srp > product.price ? (
+                        <span className="font-semibold text-sm text-red-600 whitespace-nowrap">{formatCurrency(product.price)}</span>
+                      ) : (
+                        <span className="text-sm text-stone-400">—</span>
+                      )}
                     </td>
                     {canSeeCost && (
                     <td className="px-6 py-4">
@@ -758,27 +781,27 @@ export default function AdminProductsPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="label">Selling Price (discounted) *</label>
+                  <label className="label">SRP (original price) *</label>
                   <input
                     type="number"
                     required
                     step="0.01"
                     min="0"
-                    value={formData.price}
-                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                    value={formData.srp}
+                    onChange={(e) => setFormData({ ...formData, srp: e.target.value })}
                     className="input-field"
                   />
                 </div>
                 <div>
-                  <label className="label">SRP (shown slashed, optional)</label>
+                  <label className="label">Discounted Price (optional)</label>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
-                    value={formData.srp}
-                    onChange={(e) => setFormData({ ...formData, srp: e.target.value })}
+                    value={formData.price}
+                    onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                     className="input-field"
-                    placeholder="Original price"
+                    placeholder="Leave empty if not on sale"
                   />
                 </div>
               </div>
