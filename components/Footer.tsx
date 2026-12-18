@@ -111,6 +111,8 @@ export default function Footer() {
             <li><Link href="/contact" className="hover:text-cream transition-colors">Contact Us</Link></li>
             <li><Link href="/returns" className="hover:text-cream transition-colors">Return Policy</Link></li>
             <li><Link href="/privacy" className="hover:text-cream transition-colors">Privacy Policy</Link></li>
+            <li><Link href="/terms" className="hover:text-cream transition-colors">Terms and Services</Link></li>
+            <li><Link href="/shipping" className="hover:text-cream transition-colors">Shipping &amp; Delivery Policy</Link></li>
           </ul>
         </div>
       </div>
