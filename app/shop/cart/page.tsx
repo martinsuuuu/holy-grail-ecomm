@@ -95,6 +95,11 @@ export default function CartPage() {
   // Check the form first, so a missing payment method is reported before the shipping notice
   // pops up (the notice then only ever precedes an order that can actually be placed).
   const requestPlaceOrder = () => {
+    if (session && session.user.role !== 'CUSTOMER') {
+      setError('You are logged in as ' + session.user.role.toLowerCase() + '. Only customer accounts can place orders: log in with a customer account, or use Sales Order in the admin panel.');
+      setErrorTick((t) => t + 1);
+      return;
+    }
     if (items.length === 0) { setError('Your cart is empty'); setErrorTick((t) => t + 1); return; }
     if (!selectedPaymentId) { setError('Please select a payment method below before placing your order.'); setErrorTick((t) => t + 1); return; }
     setError('');

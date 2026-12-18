@@ -63,8 +63,14 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
 
-  if (!session || session.user.role !== 'CUSTOMER') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!session) {
+    return NextResponse.json({ error: 'Your session has expired. Please log in again.' }, { status: 401 });
+  }
+  if (session.user.role !== 'CUSTOMER') {
+    return NextResponse.json(
+      { error: 'Admin, staff and shipper accounts cannot place customer orders. Log in with a customer account, or use Sales Order in the admin panel.' },
+      { status: 403 }
+    );
   }
 
   const body = await request.json();
