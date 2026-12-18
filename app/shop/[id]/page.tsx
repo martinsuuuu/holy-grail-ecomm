@@ -504,6 +504,10 @@ export default function ProductDetailPage() {
                   </dl>
                 </div>
               )}
+
+              <p className="mt-4 text-xs italic text-espresso/50">
+                Actual color may vary due to lighting and screen settings.
+              </p>
             </div>
           </div>
         </div>
