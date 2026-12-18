@@ -87,9 +87,21 @@ export default function CartPage() {
 
   // The message sits in the order summary, which can be well off-screen (especially on a phone), so
   // a failed order looked like nothing happened. Bring it into view whenever one appears.
+  const [errorTick, setErrorTick] = useState(0);
   useEffect(() => {
     if (error) document.getElementById('order-error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [error]);
+  }, [error, errorTick]);
+
+  // Check the form first, so a missing payment method is reported before the shipping notice
+  // pops up (the notice then only ever precedes an order that can actually be placed).
+  const requestPlaceOrder = () => {
+    if (items.length === 0) { setError('Your cart is empty'); setErrorTick((t) => t + 1); return; }
+    if (!selectedPaymentId) { setError('Please select a payment method below before placing your order.'); setErrorTick((t) => t + 1); return; }
+    setError('');
+    setShowShippingNotice(true);
+  };
+
+  const fail = (msg: string) => { setError(msg); setErrorTick((t) => t + 1); };
 
   const handlePlaceOrder = async () => {
     if (!session) {
@@ -98,12 +110,12 @@ export default function CartPage() {
     }
 
     if (items.length === 0) {
-      setError('Your cart is empty');
+      fail('Your cart is empty');
       return;
     }
 
     if (!selectedPaymentId) {
-      setError('Please select a payment method');
+      fail('Please select a payment method below before placing your order.');
       return;
     }
 
@@ -129,14 +141,14 @@ export default function CartPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || 'Failed to place order');
+        fail(data.error || 'Failed to place order');
         return;
       }
 
       clearCart();
       router.push(`/account/orders/${data.id}`);
     } catch (err) {
-      setError('An unexpected error occurred');
+      fail('Something went wrong placing your order. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -453,7 +465,7 @@ export default function CartPage() {
                   </Link>
                 ) : (
                   <button
-                    onClick={() => setShowShippingNotice(true)}
+                    onClick={requestPlaceOrder}
                     disabled={isLoading}
                     className="w-full btn-primary mt-4 py-3 text-base font-semibold"
                   >
