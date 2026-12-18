@@ -218,7 +218,7 @@ export default function CartPage() {
 
                 <p className="mt-4 text-xs text-espresso/60 flex items-start gap-1.5">
                   <Truck className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
-                  Shipping fees are excluded from the item price. Kindly coordinate with our Concierge Team for shipping arrangements.
+                  Shipping fees are not included in the item price. Our concierge will contact you for further arrangements.
                 </p>
               </div>
 
@@ -469,7 +469,7 @@ export default function CartPage() {
               Shipping fee notice
             </p>
             <p className="text-sm text-espresso/70 leading-relaxed">
-              Shipping fees are excluded from the item price. Kindly coordinate with our Concierge Team for shipping arrangements.
+              Shipping fees are not included in the item price. Our concierge will contact you for further arrangements.
             </p>
             <div className="flex gap-2 mt-5">
               <button
