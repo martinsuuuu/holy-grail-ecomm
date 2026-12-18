@@ -25,6 +25,9 @@ const enc = (s: string) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' 
 const encKey = (key: string) => key.split('/').map(enc).join('/');
 
 export function publicUrlFor(cfg: { publicUrl: string }, key: string): string {
+  // The shared r2.dev address is blocked by some internet providers, so files on it are served
+  // through this site's own /media path (see rewrites in next.config.js) instead.
+  if (cfg.publicUrl.includes('.r2.dev')) return `/media/${encKey(key)}`;
   return `${cfg.publicUrl}/${encKey(key)}`;
 }
 
