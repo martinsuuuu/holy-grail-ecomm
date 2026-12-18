@@ -779,9 +779,9 @@ export default function AdminProductsPage() {
                   className="input-field"
                 />
               </div>
-              <div className={`grid gap-4 ${canSeeCost ? 'grid-cols-3' : 'grid-cols-2'}`}>
+              <div className={`grid items-end gap-4 ${canSeeCost ? 'grid-cols-3' : 'grid-cols-2'}`}>
                 <div>
-                  <label className="label">SRP (original price) *</label>
+                  <label className="label whitespace-nowrap text-sm">SRP (original) *</label>
                   <input
                     type="number"
                     required
@@ -793,7 +793,7 @@ export default function AdminProductsPage() {
                   />
                 </div>
                 <div>
-                  <label className="label">Discounted Price (optional)</label>
+                  <label className="label whitespace-nowrap text-sm">Discounted Price</label>
                   <input
                     type="number"
                     step="0.01"
@@ -801,12 +801,12 @@ export default function AdminProductsPage() {
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                     className="input-field"
-                    placeholder="Leave empty if not on sale"
+                    placeholder="Optional"
                   />
                 </div>
                   {canSeeCost && (
                 <div>
-                  <label className="label">Cost Price</label>
+                  <label className="label whitespace-nowrap text-sm">Cost Price</label>
                   <input
                     type="number"
                     step="0.01"
