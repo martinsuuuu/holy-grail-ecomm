@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
   const isAdmin = session?.user.role === 'ADMIN';
   const shaped = isAdmin ? result : result.map(({ costPrice, ...rest }) => rest);
 
-  return NextResponse.json(shaped);
+  return NextResponse.json(shaped, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(request: NextRequest) {

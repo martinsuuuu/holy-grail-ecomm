@@ -302,6 +302,10 @@ export default function AdminProductsPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (formData.srp && parseFloat(formData.srp) > 0 && parseFloat(formData.srp) <= parseFloat(formData.price)) {
+      setError('SRP must be higher than the selling price (the discounted price). Leave SRP empty for no discount.');
+      return;
+    }
     setIsSaving(true);
 
     const url = editingProduct ? `/api/products/${editingProduct.id}` : '/api/products';

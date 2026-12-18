@@ -114,6 +114,10 @@ export async function PATCH(
     return NextResponse.json({ error: 'Enter a valid SRP' }, { status: 400 });
   }
 
+  if (srpValue !== null && srpValue > 0 && srpValue <= sellingPrice) {
+    return NextResponse.json({ error: 'SRP must be higher than the selling price (the discounted price). Leave SRP empty for no discount.' }, { status: 400 });
+  }
+
   const updated = await db.update(products)
     .set({ price: sellingPrice, srp: srpValue && srpValue > 0 ? srpValue : null })
     .where(eq(products.id, params.id))
