@@ -543,6 +543,131 @@ export const TERMS: PolicyContent = {
       ]
     },
     {
+      "title": "SECTION 17 – PRIVACY AND PERSONAL INFORMATION",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Personal information collected through our website, social media platforms, WhatsApp, and other official communication channels will be handled in accordance with our Privacy Policy and applicable data privacy laws, including the Philippine Data Privacy Act of 2012 (Republic Act No. 10173)."
+        },
+        {
+          "type": "p",
+          "text": "Customer information may be processed for legitimate purposes, including:"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Order processing and payment verification;",
+            "Customer service and transaction updates;",
+            "Authentication and fraud prevention;",
+            "Shipping and delivery arrangements;",
+            "Compliance with legal and regulatory requirements."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Relevant information may be shared with authorized service providers when necessary to complete a transaction or comply with legal obligations."
+        },
+        {
+          "type": "p",
+          "text": "Promotional communications will be handled in accordance with applicable consent and data privacy requirements."
+        }
+      ]
+    },
+    {
+      "title": "SECTION 18 – ERRORS, INACCURACIES, AND OMISSIONS",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Occasionally, our website or social media platforms may contain typographical errors or inaccuracies relating to product descriptions, prices, availability, promotions, or shipping fees."
+        },
+        {
+          "type": "p",
+          "text": "Holy Grail reserves the right to correct such errors and update information."
+        },
+        {
+          "type": "p",
+          "text": "Should an error materially affect a confirmed transaction, our team will coordinate with the customer to determine an appropriate resolution in accordance with applicable laws."
+        }
+      ]
+    },
+    {
+      "title": "SECTION 19 – PROHIBITED USES",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Customers and website users are prohibited from:"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Using our services for fraudulent or unlawful purposes;",
+            "Submitting false payment confirmations or misleading information;",
+            "Impersonating Holy Grail PH representatives or other individuals;",
+            "Engaging in harassment, threats, or abusive behavior;",
+            "Infringing intellectual property rights;",
+            "Collecting personal information without authorization;",
+            "Distributing spam, malicious software, or fraudulent links;",
+            "Interfering with the security or operation of our platforms."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Violations may result in restricted access, transaction cancellation where legally permitted, or appropriate legal action."
+        }
+      ]
+    },
+    {
+      "title": "SECTION 20 – DISCLAIMER AND LIMITATION OF LIABILITY",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Holy Grail makes reasonable efforts to provide accurate information, reliable customer service, and properly authenticated luxury merchandise."
+        },
+        {
+          "type": "p",
+          "text": "However, we cannot guarantee uninterrupted website availability, error-free third-party services, or delivery within a specific timeframe."
+        },
+        {
+          "type": "p",
+          "text": "To the extent permitted by law, Holy Grail shall not be liable for losses resulting solely from circumstances beyond its reasonable control, including natural disasters, independent courier disruptions, customs delays, and other unforeseen events."
+        },
+        {
+          "type": "p",
+          "text": "Nothing in these Terms excludes liability that cannot lawfully be excluded or limits any mandatory rights available to consumers."
+        }
+      ]
+    },
+    {
+      "title": "SECTION 21 – INTELLECTUAL PROPERTY RIGHTS",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "All original content owned by Holy Grail , including logos, photographs, videos, graphics, written materials, and marketing content, is protected by applicable intellectual property laws."
+        },
+        {
+          "type": "p",
+          "text": "Unauthorized reproduction, distribution, modification, or commercial use of our proprietary content is prohibited."
+        },
+        {
+          "type": "p",
+          "text": "Third-party brand names, trademarks, and logos remain the property of their respective owners and are used for product identification purposes."
+        }
+      ]
+    },
+    {
+      "title": "SECTION 22 – INDEMNIFICATION",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "To the extent permitted by law, users agree to be responsible for losses or third-party claims arising from their unlawful conduct, fraudulent activities, infringement of intellectual property rights, or material violation of these Terms."
+        },
+        {
+          "type": "p",
+          "text": "This provision does not require customers to assume responsibility for losses caused by the unlawful conduct or negligence of Holy Grail."
+        }
+      ]
+    },
+    {
       "title": "SECTION 23 – SEVERITY",
       "blocks": [
         {
