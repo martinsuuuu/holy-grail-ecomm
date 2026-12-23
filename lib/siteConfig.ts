@@ -296,7 +296,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
 
   appointmentsPaused: false,
   showBrandGrid: true,
-  brandGridEyebrow: 'Maisons',
+  brandGridEyebrow: 'Our Grails',
   brandGridHeading: 'Shop by Brand',
   brandGridSubheading: 'Curated houses, authenticated pieces',
   categoryImages: {},
